@@ -1,0 +1,122 @@
+---
+import { Text } from "brimjs/components";
+import QuickStart from "../../components/QuickStart.astro";
+import Unavailable from "../../components/DocsUnavailable.astro";
+import { getDocs, groupDocs } from "../../lib/docs.ts";
+import { BRANCH, CACHE_HEADER, REPO_URL } from "../../lib/github.ts";
+import Docs from "../../layouts/Docs.astro";
+
+// The docs home: every doc of docs/ in the Brim.js repository, grouped by section.
+let docs: Awaited<ReturnType<typeof getDocs>> | undefined;
+try {
+  docs = await getDocs();
+} catch (error) {
+  console.error("[docs]", error);
+}
+Astro.response.headers.set("Cache-Control", docs ? CACHE_HEADER : "no-store");
+if (!docs) Astro.response.status = 503;
+const groups = docs ? groupDocs(docs) : [];
+---
+
+{
+  docs ? (
+    <Docs
+      title="Documentation"
+      description="Learn Brim.js: create a site, make it editable, add content types and connect AI agents."
+      docs={docs}
+    >
+      <Text nodeId="docs-home-title" as="h1" class="dh__title">
+        Learn Brim.js
+      </Text>
+      <Text nodeId="docs-home-intro" class="lead dh__lead">
+        Everything you need to build an editable site, from the first command to content types and the site MCP.
+      </Text>
+
+      <div class="dh__start">
+        <QuickStart id="docs-start" />
+      </div>
+
+      {groups.map((group) => (
+        <section class="dh__group">
+          <h2>{group.section}</h2>
+          <ul class="dh__list">
+            {group.docs.map((doc) => (
+              <li>
+                <a href={`/docs/${doc.slug}`}>{doc.title}</a>
+                <p>{doc.lead}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+
+      <p class="dh__source">
+        These pages are the <a href={`${REPO_URL}/tree/${BRANCH}/docs`}>docs folder</a> of the Brim.js repository,
+        shown as they are on main.
+      </p>
+    </Docs>
+  ) : (
+    <Unavailable />
+  )
+}
+
+<style>
+  :global(.dh__title) {
+    font-size: clamp(2.5rem, 5.5vw, 4rem);
+  }
+
+  :global(.dh__lead) {
+    max-width: none;
+  }
+
+  .dh__start {
+    margin: 2.25rem 0 0.5rem;
+  }
+
+  .dh__group h2 {
+    margin: 3.5rem 0 0.25rem;
+    font-size: 1.35rem;
+  }
+
+  .dh__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dh__list li {
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .dh__list a {
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .dh__list a:hover {
+    color: var(--accent);
+  }
+
+  .dh__list p {
+    margin: 0.25rem 0 0;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  .dh__source {
+    margin-top: 3.5rem;
+    font-size: 0.9rem;
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 640px) {
+    .dh__list {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

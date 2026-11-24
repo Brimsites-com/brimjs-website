@@ -1,0 +1,23 @@
+{
+  "name": "brimjs-website",
+  "private": true,
+  "type": "module",
+  "description": "The Brim.js website, built with Brim.js.",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "start": "brim start",
+    "build:static": "BRIM_OUTPUT=static astro build",
+    "brim": "brim",
+    "seed": "printf %s site-owner-pass-1 | brim user add owner@example.test"
+  },
+  "dependencies": {
+    "astro": "^7.4.11",
+    "brimjs": "npm:@brimsites/brimjs@^0.1.79",
+    "marked": "15.0.12",
+    "shiki": "4.6.0"
+  }
+}

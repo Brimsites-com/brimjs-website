@@ -1,0 +1,231 @@
+---
+import { Link, Text } from "brimjs/components";
+import { latestRelease } from "../lib/release.ts";
+import QuickStart from "./QuickStart.astro";
+import Vessel from "./Vessel.astro";
+
+const release = await latestRelease();
+---
+
+<section class="hero" id="start">
+  <div class="container">
+    {
+      release && (
+        <a class="hero__release" href="/changelog">
+          <b>{release.version}</b> {release.title}
+        </a>
+      )
+    }
+    <div class="hero__title-wrap" data-tryedit>
+      <Text nodeId="home-title" as="h1" class="hero__title">
+        Your agent builds it.<br />Your client can edit it.
+      </Text>
+    </div>
+    <div class="hero__row">
+      <Text nodeId="home-lead" class="lead hero__lead">
+        Brim.js is the web framework where every site is editable. AI writes any design it likes in real code, and every
+        word, picture and button can still be changed on the page. Built on Astro.
+      </Text>
+      <div class="hero__start">
+        <QuickStart id="hero-start" />
+        <Link nodeId="home-deploy" href="https://brimsites.com" class="hero__deploy">
+          Put it online with Brimsites, the hosting made for Brim.js
+        </Link>
+      </div>
+    </div>
+  </div>
+  <div class="hero__vessel">
+    <Vessel />
+  </div>
+</section>
+
+<script>
+  // The headline can be typed over, as an owner would in the editor. Nothing is sent or kept. Inside the real editor
+  // (a frame, or ?edit) it is Brim's to edit and this steps aside.
+  const wrap = document.querySelector<HTMLElement>("[data-tryedit]");
+  const title = wrap?.querySelector<HTMLElement>("h1");
+  if (wrap && title && window.top === window && !new URLSearchParams(location.search).has("edit")) {
+    // An editable element keeps the source's line breaks and indentation as they are, so they go first.
+    title.innerHTML = title.innerHTML.replace(/\s+/g, " ").replace(/ ?(<br[^>]*>) ?/g, "$1").trim();
+    const before = title.innerHTML;
+    title.contentEditable = "plaintext-only";
+    title.spellcheck = false;
+    title.setAttribute("aria-description", "Try it: type over this headline. Escape puts it back.");
+    wrap.dataset.ready = "";
+    const bar = document.createElement("div");
+    bar.className = "hero__bar";
+    bar.innerHTML = '<span>Unsaved</span><button type="button">Discard</button>';
+    wrap.append(bar);
+    const discard = () => {
+      title.innerHTML = before;
+      delete wrap.dataset.dirty;
+    };
+    title.addEventListener("input", () => {
+      if (title.innerHTML === before) delete wrap.dataset.dirty;
+      else wrap.dataset.dirty = "";
+    });
+    title.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.isComposing) {
+        event.preventDefault();
+        document.execCommand("insertLineBreak");
+      }
+      if (event.key !== "Escape") return;
+      discard();
+      title.blur();
+    });
+    bar.querySelector("button")!.addEventListener("click", discard);
+  }
+</script>
+
+<style>
+  .hero {
+    overflow: clip;
+    padding-top: clamp(1rem, 2.5vh, 2rem);
+  }
+
+  .hero__release {
+    display: inline-block;
+    margin-bottom: 1rem;
+    color: var(--ink-2);
+    font-size: 0.95rem;
+    text-decoration: none;
+  }
+
+  .hero__release b {
+    margin-right: 0.4rem;
+    padding: 0.2rem 0.45rem;
+    border-radius: 0.25rem;
+    background: var(--brand-gold);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .hero__release:hover {
+    color: var(--ink);
+  }
+
+  .hero__title-wrap {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    margin-left: -0.6rem;
+    padding: 0.2rem 0.6rem 0.5rem;
+    outline: 2px solid transparent;
+  }
+
+  .hero :global(.hero__title) {
+    margin: 0;
+    font-size: clamp(2.5rem, 6.9vw, 6.6rem);
+    line-height: 0.98;
+    text-wrap: wrap;
+    outline: none;
+    caret-color: var(--brand-vermilion);
+  }
+
+  /* Drawn as the editor draws the element you are on. */
+  .hero__title-wrap[data-ready] {
+    cursor: text;
+  }
+
+  .hero__title-wrap[data-ready]::before {
+    content: "Click and type";
+    position: absolute;
+    right: -2px;
+    top: 100%;
+    padding: 0.4rem 0.65rem;
+    background: var(--brand-vermilion);
+    color: #fff;
+    font: 600 0.85rem/1 var(--font);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    pointer-events: none;
+  }
+
+  .hero__title-wrap[data-ready]:hover,
+  .hero__title-wrap[data-ready]:focus-within {
+    outline-color: var(--brand-vermilion);
+  }
+
+  .hero__title-wrap[data-ready]:hover:not(:focus-within):not([data-dirty])::before {
+    opacity: 1;
+  }
+
+  .hero :global(.hero__bar) {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: -2px;
+    z-index: 2;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.35rem 0.4rem 0.35rem 0.75rem;
+    background: var(--ink);
+    color: var(--night-ink);
+    font-size: 0.875rem;
+  }
+
+  .hero__title-wrap[data-dirty] :global(.hero__bar) {
+    display: flex;
+  }
+
+  .hero :global(.hero__bar button) {
+    padding: 0.3rem 0.6rem;
+    border: 0;
+    border-radius: 0.2rem;
+    background: var(--brand-gold);
+    color: var(--ink);
+    font: 600 0.85rem var(--font);
+    cursor: pointer;
+  }
+
+  .hero__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.75rem clamp(2rem, 6vw, 6rem);
+    align-items: start;
+    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .hero :global(.hero__lead) {
+    margin: 0;
+    max-width: 36rem;
+  }
+
+  .hero__start :global(.qs__tabs) {
+    display: flex;
+    width: fit-content;
+  }
+
+  .hero__start :global(.qs__note) {
+    display: none;
+  }
+
+  .hero :global(.hero__deploy) {
+    display: inline-block;
+    margin-top: 0.9rem;
+    font-size: 0.95rem;
+    color: var(--accent-text);
+    text-underline-offset: 0.25em;
+  }
+
+  .hero__vessel {
+    width: min(100% - 2 * var(--gutter), var(--width));
+    margin: clamp(0.5rem, 2vw, 1rem) auto 0;
+  }
+
+  @media (max-width: 560px) {
+    .hero :global(.hero__title) {
+      font-size: 9.2vw;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .hero__row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hero__vessel {
+      margin-top: 2.5rem;
+    }
+  }
+</style>

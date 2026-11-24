@@ -1,0 +1,64 @@
+---
+import "../../styles/prose.css";
+import { getDocs } from "../../lib/docs.ts";
+import { BRANCH, CACHE_HEADER, REPO_URL } from "../../lib/github.ts";
+import { renderMarkdown } from "../../lib/markdown.ts";
+import Docs from "../../layouts/Docs.astro";
+import Unavailable from "../../components/DocsUnavailable.astro";
+
+// One doc: docs/<slug>.md of the Brim.js repository, as it is on main.
+const { slug = "" } = Astro.params;
+let docs: Awaited<ReturnType<typeof getDocs>> | undefined;
+try {
+  docs = await getDocs();
+} catch (error) {
+  console.error("[docs]", error);
+}
+const doc = docs?.find((entry) => entry.slug === slug);
+if (docs && !doc) return new Response(null, { status: 404 });
+const rendered = doc ? await renderMarkdown(doc.body) : undefined;
+Astro.response.headers.set("Cache-Control", doc ? CACHE_HEADER : "no-store");
+if (!doc) Astro.response.status = 503;
+---
+
+{
+  doc && rendered ? (
+    <Docs
+      title={doc.title}
+      description={doc.lead}
+      docs={docs ?? []}
+      current={doc.slug}
+      headings={rendered.headings}
+      sourceUrl={`${REPO_URL}/blob/${BRANCH}/${doc.path}`}
+    >
+      <p class="doc__section">{doc.section}</p>
+      <h1 class="doc__title">{doc.title}</h1>
+      {doc.lead && <p class="lead doc__lead">{doc.lead}</p>}
+      <div class="prose" set:html={rendered.html} />
+    </Docs>
+  ) : (
+    <Unavailable />
+  )
+}
+
+<style>
+  .doc__section {
+    margin: 0 0 0.75rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .doc__title {
+    margin-bottom: 0.9rem;
+    font-size: clamp(2.25rem, 4.6vw, 3.4rem);
+    letter-spacing: -0.025em;
+  }
+
+  .doc__lead {
+    margin: 0 0 2.75rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--line);
+    max-width: none;
+  }
+</style>

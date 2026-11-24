@@ -1,0 +1,164 @@
+---
+import "../../styles/prose.css";
+import { Text } from "brimjs/components";
+import Unavailable from "../../components/DocsUnavailable.astro";
+import { BRANCH, CACHE_HEADER, readFile, REPO_URL } from "../../lib/github.ts";
+import { renderMarkdown, slugify } from "../../lib/markdown.ts";
+import Site from "../../layouts/Site.astro";
+
+/**
+ * CHANGELOG.md of the Brim.js repository, as it is on main: each `## ` heading is a version (or Unreleased), drawn
+ * with its version on the left and its notes on the right.
+ */
+let source: string | undefined;
+try {
+  source = await readFile("CHANGELOG.md");
+} catch (error) {
+  console.error("[changelog]", error);
+}
+
+const parts = (source ?? "").split(/^## /m);
+const intro = parts[0].replace(/^# .*\n/, "").trim();
+const releases = await Promise.all(
+  parts.slice(1).map(async (part) => {
+    const [heading, ...lines] = part.split("\n");
+    const name = heading.trim();
+    const unreleased = /^unreleased$/i.test(name);
+    const [version, ...rest] = name.split(/\s+[-–—]\s+|\s+\(/);
+    return {
+      id: unreleased ? "unreleased" : `v${slugify(version)}`,
+      version: unreleased ? "Unreleased" : version.replace(/^v/i, ""),
+      note: rest.join(" ").replace(/\)$/, ""),
+      unreleased,
+      html: (await renderMarkdown(lines.join("\n"), { from: "root", headingLevels: [] })).html,
+    };
+  }),
+);
+const introHtml = intro ? (await renderMarkdown(intro, { from: "root", headingLevels: [] })).html : "";
+Astro.response.headers.set("Cache-Control", source ? CACHE_HEADER : "no-store");
+if (!source) Astro.response.status = 503;
+---
+
+{
+  source ? (
+    <Site title="Changelog — Brim.js" description="What changed in Brim.js, version by version.">
+      <section class="section log">
+        <div class="container">
+          <header class="log__head">
+            <Text nodeId="changelog-title" as="h1" class="log__title">
+              Changelog
+            </Text>
+            <div class="prose log__intro" set:html={introHtml} />
+            <p class="log__source">
+              From <a href={`${REPO_URL}/blob/${BRANCH}/CHANGELOG.md`}>CHANGELOG.md</a> on main.
+            </p>
+          </header>
+
+          <ol class="log__list">
+            {releases.map((release) => (
+              <li id={release.id} class:list={[release.unreleased && "is-next"]}>
+                <div class="log__meta">
+                  <a href={`#${release.id}`} class="log__version">
+                    {release.version}
+                  </a>
+                  {release.unreleased && <span>On main, in the next release</span>}
+                  {release.note && <span>{release.note}</span>}
+                </div>
+                <div class="prose log__notes" set:html={release.html} />
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    </Site>
+  ) : (
+    <Unavailable what="The changelog" />
+  )
+}
+
+<style>
+  .log__head {
+    max-width: 46rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .log :global(.log__title) {
+    font-size: clamp(2.75rem, 6vw, 4.5rem);
+  }
+
+  .log__intro {
+    color: var(--ink-2);
+  }
+
+  .log__source {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--ink-2);
+  }
+
+  .log__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .log__list > li {
+    display: grid;
+    grid-template-columns: 13rem minmax(0, 46rem);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    padding: 2.5rem 0;
+    border-top: 1px solid var(--line);
+    scroll-margin-top: 4.5rem;
+  }
+
+  .log__meta {
+    position: sticky;
+    top: 5.5rem;
+    align-self: start;
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .log__version {
+    font-family: var(--display);
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+
+  .log__meta span {
+    font-size: 0.88rem;
+    color: var(--ink-2);
+  }
+
+  .is-next .log__version {
+    color: var(--accent);
+  }
+
+  .log__notes :global(h3) {
+    margin: 0 0 0.75rem;
+    font-size: 1.05rem;
+    font-family: var(--font);
+    letter-spacing: 0;
+  }
+
+  .log__notes :global(h3:not(:first-child)) {
+    margin-top: 2rem;
+  }
+
+  .log__notes :global(li) {
+    font-size: 0.98rem;
+  }
+
+  @media (max-width: 760px) {
+    .log__list > li {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .log__meta {
+      position: static;
+    }
+  }
+</style>

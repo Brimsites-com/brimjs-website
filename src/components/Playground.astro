@@ -1,0 +1,424 @@
+---
+import { Code } from "astro:components";
+import { Text } from "brimjs/components";
+import { ember } from "../lib/ember.ts";
+
+/**
+ * Brim.js in one picture: the code on one side, the page on the other, and what the owner saved between them. The
+ * page is a drawing that can really be edited here; the code never changes. Nothing leaves the browser.
+ */
+const code = `---
+import { Text, Image, Link } from "brimjs/components";
+---
+<section class="hero">
+  <Text nodeId="hero-title" as="h1">
+    Towers that catch the last light
+  </Text>
+  <Text nodeId="hero-lead">
+    Forty floors on the harbour, open since spring.
+  </Text>
+  <Link nodeId="hero-cta" href="/projects">
+    See the building
+  </Link>
+  <Image nodeId="hero-photo" src="/towers.jpg" alt="" />
+</section>`;
+
+const pictures = ["/images/examples/project.jpg", "/images/examples/house.jpg", "/images/examples/flat.jpg"];
+---
+
+<section class="section play" id="try">
+  <div class="container">
+    <div class="head">
+      <Text nodeId="play-title" as="h2">
+        The code stays yours. The words become theirs.
+      </Text>
+      <Text nodeId="play-lead" class="lead">
+        Give an element a nodeId and it can be edited. What the owner saves lives in SQLite under that name, and your
+        source files are never rewritten. Try it on this page.
+      </Text>
+    </div>
+
+    <div class="play__stage" data-play>
+      <div class="play__page">
+        <div class="play__bar">
+          <span class="play__file">Home</span>
+          <span class="play__state" data-state aria-live="polite">No changes</span>
+          <button type="button" data-undo disabled>Undo</button>
+          <button type="button" data-discard disabled>Discard</button>
+          <button type="button" class="play__save" data-save disabled>Save</button>
+        </div>
+        <div class="play__site">
+          <div class="play__copy">
+            <p class="play__h" data-node="hero-title" contenteditable="true" spellcheck="false" role="textbox" aria-label="Headline">Towers that catch the last light</p>
+            <p class="play__p" data-node="hero-lead" contenteditable="true" spellcheck="false" role="textbox" aria-label="Paragraph">Forty floors on the harbour, open since spring.</p>
+            <span class="play__cta" data-node="hero-cta" contenteditable="true" spellcheck="false" role="textbox" aria-label="Button">See the building</span>
+          </div>
+          <button type="button" class="play__photo" data-node="hero-photo" data-pictures={JSON.stringify(pictures)} aria-label="Change the picture">
+            <img src={pictures[0]} alt="" width="900" height="600" />
+            <span>Change picture</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="play__under">
+        <div class="codebox play__code">
+          <p class="codebox__file">src/pages/index.astro, unchanged</p>
+          <Code code={code} lang="astro" theme={ember} />
+        </div>
+        <div class="play__db">
+          <p class="play__db-title">What the owner saved</p>
+          <dl data-rows>
+            {["hero-title", "hero-lead", "hero-cta", "hero-photo"].map((node) => (
+              <div data-row={node}>
+                <dt>{node}</dt>
+                <dd>as in the code</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-play]")) {
+    const nodes = [...root.querySelectorAll<HTMLElement>("[data-node]")];
+    const photo = root.querySelector<HTMLElement>(".play__photo")!;
+    const img = photo.querySelector("img")!;
+    const pictures: string[] = JSON.parse(photo.dataset.pictures!);
+    const read = (): Record<string, string> =>
+      Object.fromEntries(nodes.map((n) => [n.dataset.node!, n === photo ? img.getAttribute("src")! : n.innerText.trim()]));
+    const write = (values: Record<string, string>) => {
+      for (const n of nodes) {
+        const value = values[n.dataset.node!];
+        if (n === photo) img.setAttribute("src", value);
+        else if (n.innerText.trim() !== value) n.textContent = value;
+      }
+    };
+    const inCode = read();
+    let live = read();
+    let steps: Record<string, string>[] = [read()];
+
+    const state = root.querySelector<HTMLElement>("[data-state]")!;
+    const save = root.querySelector<HTMLButtonElement>("[data-save]")!;
+    const undo = root.querySelector<HTMLButtonElement>("[data-undo]")!;
+    const discard = root.querySelector<HTMLButtonElement>("[data-discard]")!;
+    const lines = [...root.querySelectorAll<HTMLElement>(".play__code .line")];
+
+    const show = (message?: string) => {
+      const now = read();
+      const changed = Object.keys(now).filter((key) => now[key] !== live[key]);
+      state.textContent = message ?? (changed.length ? `${changed.length} unsaved ${changed.length === 1 ? "change" : "changes"}` : "No changes");
+      save.disabled = discard.disabled = changed.length === 0;
+      undo.disabled = steps.length < 2;
+      for (const key of Object.keys(now)) {
+        const row = root.querySelector<HTMLElement>(`[data-row="${key}"]`)!;
+        row.dataset.kind = changed.includes(key) ? "draft" : now[key] !== inCode[key] ? "saved" : "";
+        row.querySelector("dd")!.textContent = now[key] === inCode[key] && !changed.includes(key) ? "as in the code" : now[key].replace(/\s+/g, " ").split("/").pop()! || "empty";
+      }
+    };
+    const record = () => {
+      const now = read();
+      if (JSON.stringify(now) !== JSON.stringify(steps.at(-1))) steps.push(now);
+      show();
+    };
+
+    /** Lights the lines of code the selected element comes from. */
+    const point = (node?: string) => {
+      const start = node ? lines.findIndex((line) => line.textContent?.includes(`"${node}"`)) : -1;
+      const single = start >= 0 && lines[start].textContent?.includes("/>");
+      lines.forEach((line, i) => line.classList.toggle("is-on", start >= 0 && i >= start && i <= start + (single ? 0 : 2)));
+      for (const row of root.querySelectorAll<HTMLElement>("[data-row]")) row.classList.toggle("is-on", row.dataset.row === node);
+    };
+
+    for (const n of nodes) {
+      n.addEventListener("focus", () => point(n.dataset.node));
+      n.addEventListener("pointerenter", () => point(n.dataset.node));
+      if (n === photo) {
+        n.addEventListener("click", () => {
+          img.setAttribute("src", pictures[(pictures.indexOf(img.getAttribute("src")!) + 1) % pictures.length]);
+          record();
+        });
+        continue;
+      }
+      n.addEventListener("input", () => show());
+      n.addEventListener("blur", record);
+      n.addEventListener("paste", (event) => {
+        event.preventDefault();
+        document.execCommand("insertText", false, event.clipboardData?.getData("text/plain").replace(/\s+/g, " ") ?? "");
+      });
+      n.addEventListener("keydown", (event) => {
+        if (event.isComposing) return;
+        // Enter writes on, as in the editor: a new line in a text, nothing in a button.
+        if (event.key === "Enter") {
+          event.preventDefault();
+          if (n.dataset.node !== "hero-cta") document.execCommand("insertLineBreak");
+        }
+        if (event.key === "Escape") n.blur();
+      });
+    }
+    save.addEventListener("click", () => {
+      record();
+      live = read();
+      show("Saved and live");
+    });
+    discard.addEventListener("click", () => {
+      write(live);
+      steps = [read()];
+      show();
+    });
+    undo.addEventListener("click", () => {
+      record();
+      if (steps.length > 1) steps.pop();
+      write(steps.at(-1)!);
+      show();
+    });
+    point("hero-title");
+  }
+</script>
+
+<style>
+  .play__page {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+    box-shadow: 0 40px 70px -50px rgb(20 20 22 / 0.5);
+  }
+
+  .play__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem 0.6rem 1.1rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.9rem;
+  }
+
+  .play__file {
+    font-weight: 600;
+  }
+
+  .play__state {
+    margin-inline: auto 0.5rem;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .play__bar button {
+    padding: 0.45rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 0.4rem;
+    background: #fff;
+    color: var(--ink);
+    font: 500 0.875rem var(--font);
+    cursor: pointer;
+  }
+
+  .play__bar button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .play__bar .play__save:not(:disabled) {
+    border-color: transparent;
+    background: var(--hot-gradient);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  /* The owner's own site: a dark studio, nothing of ours in its look. */
+  .play__site {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    min-height: clamp(22rem, 38vw, 33rem);
+    background: #d9dedb;
+    color: #17211d;
+  }
+
+  .play__copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 1.25rem;
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+  }
+
+  .play__copy > * {
+    margin: 0;
+    white-space: pre-line;
+  }
+
+  .play__h {
+    font: 400 clamp(1.9rem, 4vw, 3.6rem) / 1.05 "Iowan Old Style", Palatino, Georgia, serif;
+    letter-spacing: -0.02em;
+  }
+
+  .play__p {
+    font: 400 1.15rem/1.5 "Iowan Old Style", Palatino, Georgia, serif;
+  }
+
+  .play__cta {
+    padding: 0.75rem 1.4rem;
+    border-radius: 2rem;
+    background: #17211d;
+    color: #fff;
+    font-size: 1rem;
+  }
+
+  .play__photo {
+    position: relative;
+    padding: 0;
+    border: 0;
+    background: #17211d;
+    cursor: pointer;
+  }
+
+  .play__photo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .play__photo span {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    padding: 0.5rem 0.75rem;
+    background: var(--brand-vermilion);
+    color: #fff;
+    font: 600 0.875rem/1 var(--font);
+  }
+
+  [data-node] {
+    outline: 2px solid transparent;
+    outline-offset: 4px;
+    cursor: text;
+  }
+
+  .play__photo[data-node] {
+    outline-offset: -2px;
+    cursor: pointer;
+  }
+
+  [data-node]:hover {
+    outline-color: color-mix(in srgb, var(--brand-vermilion) 55%, transparent);
+  }
+
+  [data-node]:focus {
+    outline-color: var(--brand-vermilion);
+  }
+
+  .play__under {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    margin-top: 1.25rem;
+  }
+
+  .play__code :global(.line) {
+    display: inline-block;
+    width: 100%;
+    padding-left: 0.75rem;
+    opacity: 0.75;
+    transition: opacity 0.15s ease;
+  }
+
+  .play__code :global(.line.is-on) {
+    opacity: 1;
+    background: rgb(255 255 255 / 0.09);
+    box-shadow:
+      inset 3px 0 0 var(--brand-gold),
+      1.25rem 0 0 rgb(255 255 255 / 0.09);
+  }
+
+  .play__db {
+    border-radius: var(--radius);
+    background: var(--paper-2);
+  }
+
+  .play__db-title {
+    margin: 0;
+    padding: 0.8rem 1.25rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.85rem;
+    color: var(--ink-2);
+  }
+
+  .play__db dl {
+    display: grid;
+    margin: 0;
+    padding: 0.5rem 1.25rem;
+  }
+
+  .play__db dl > div {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.85rem 0.6rem;
+    margin-inline: -0.6rem;
+    border-radius: 0.4rem;
+  }
+
+  .play__db dl > div.is-on {
+    background: #fff;
+  }
+
+  .play__db dt {
+    font: 500 0.86rem/1.6 var(--mono);
+  }
+
+  .play__db dd {
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  .play__db [data-kind="draft"] dd,
+  .play__db [data-kind="saved"] dd {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .play__db [data-kind="draft"] dd::after {
+    content: "draft";
+    margin-left: 0.6rem;
+    padding: 0.05rem 0.4rem;
+    border-radius: 0.2rem;
+    background: var(--brand-gold);
+    font-size: 0.8rem;
+  }
+
+  .play__db [data-kind="saved"] dd::after {
+    content: "live";
+    margin-left: 0.6rem;
+    padding: 0.05rem 0.4rem;
+    border-radius: 0.2rem;
+    background: #bfe8cb;
+    font-size: 0.8rem;
+  }
+
+  @media (max-width: 860px) {
+    .play__site,
+    .play__under {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .play__photo {
+      min-height: 15rem;
+      order: -1;
+    }
+
+    .play__file {
+      display: none;
+    }
+
+    .play__state {
+      margin-left: 0;
+      margin-right: auto;
+    }
+  }
+</style>

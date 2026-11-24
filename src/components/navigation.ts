@@ -1,0 +1,15 @@
+import type { NavItem } from "brimjs";
+
+export const SITE_NAME = "Brim.js";
+export const GITHUB = "https://github.com/Brimsites/brimjs";
+/** Brimsites, the managed hosting for Brim.js sites, made by the same team. Hosting lives there, not here. */
+export const BRIMSITES = "https://brimsites.com";
+export const BRIMSITES_DASHBOARD = "https://dashboard.brimsites.com";
+
+/** The starting navigation. Once the owner renames or reorders links in the editor, their version is used. */
+export const pages: NavItem[] = [
+  { label: "Docs", href: "/docs" },
+  { label: "Features", href: "/#features" },
+  { label: "Changelog", href: "/changelog" },
+  { label: "GitHub", href: GITHUB },
+];

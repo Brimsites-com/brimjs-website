@@ -1,0 +1,187 @@
+/* Markdown from the Brim.js repository (docs and changelog), rendered by src/lib/markdown.ts. */
+.prose {
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+  scroll-margin-top: 6rem;
+}
+
+.prose h2 {
+  margin: 3.25rem 0 1rem;
+  font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+}
+
+.prose h3 {
+  margin: 2.25rem 0 0.6rem;
+  font-size: 1.2rem;
+}
+
+.prose h4 {
+  margin: 1.75rem 0 0.5rem;
+  font-size: 1.05rem;
+  font-family: var(--font);
+  letter-spacing: 0;
+}
+
+.prose .md-anchor {
+  text-decoration: none;
+  color: inherit;
+}
+
+.prose .md-anchor:hover::after {
+  content: " #";
+  color: var(--ink-2);
+}
+
+.prose p,
+.prose ul,
+.prose ol {
+  margin: 0 0 1.1em;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.3rem;
+}
+
+.prose li + li {
+  margin-top: 0.35rem;
+}
+
+.prose li::marker {
+  color: var(--ink-2);
+}
+
+.prose a {
+  text-decoration-color: color-mix(in srgb, var(--accent) 70%, transparent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.2em;
+}
+
+.prose a:hover {
+  text-decoration-color: var(--accent);
+}
+
+.prose strong {
+  font-weight: 650;
+}
+
+.prose :not(pre) > code {
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--line);
+  border-radius: 0.3rem;
+  background: var(--paper-2);
+  font-size: 0.86em;
+  overflow-wrap: anywhere;
+}
+
+.prose blockquote {
+  margin: 1.75rem 0;
+  padding: 0.9rem 1.2rem;
+  border-left: 2px solid var(--accent);
+  background: var(--paper-2);
+  color: var(--ink-2);
+}
+
+.prose blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.prose hr {
+  margin: 3rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.prose img {
+  border-radius: 0.5rem;
+}
+
+/* Code: the dark window of the rest of the site, with the file name or language above. */
+.md-code {
+  position: relative;
+  margin: 1.5rem 0;
+  overflow: hidden;
+  border-radius: 0.6rem;
+  background: #15171a;
+}
+
+.md-code figcaption {
+  padding: 0.55rem 1rem;
+  border-bottom: 1px solid #2a2d33;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: #a3a9b1;
+}
+
+.md-code pre {
+  margin: 0;
+  padding: 1rem 1.1rem;
+  overflow-x: auto;
+  background: transparent !important;
+  font-size: 0.84rem;
+  line-height: 1.65;
+}
+
+.md-copy {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.45rem;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid #2a2d33;
+  border-radius: 0.35rem;
+  background: #1f2226;
+  color: #d4d8dd;
+  font: 500 0.75rem var(--font);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.md-code:hover .md-copy,
+.md-copy:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .md-copy {
+    opacity: 1;
+  }
+}
+
+/* Tables: ruled, no boxes; wide ones scroll on their own. */
+.md-table {
+  margin: 1.5rem 0;
+  overflow-x: auto;
+}
+
+.md-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.93rem;
+  line-height: 1.5;
+}
+
+.md-table th {
+  text-align: left;
+  font-weight: 600;
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.md-table th,
+.md-table td {
+  padding: 0.6rem 1rem 0.6rem 0;
+  vertical-align: top;
+}
+
+.md-table td {
+  border-bottom: 1px solid var(--line);
+}

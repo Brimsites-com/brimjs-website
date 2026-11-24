@@ -1,0 +1,38 @@
+---
+import Site from "../layouts/Site.astro";
+import { REPO_URL } from "../lib/github.ts";
+
+/** Shown when the docs or the changelog cannot be read from GitHub and no earlier copy is in memory. */
+interface Props {
+  what?: string;
+}
+
+const { what = "The docs" } = Astro.props;
+---
+
+<Site title={`${what} — Brim.js`}>
+  <section class="section">
+    <div class="container unavailable">
+      <h1>{what} could not be loaded.</h1>
+      <p class="lead">
+        They are read from the Brim.js repository on GitHub, which did not answer. Try again in a minute, or read them
+        on GitHub.
+      </p>
+      <a class="btn btn--accent" href={REPO_URL} target="_blank" rel="noreferrer">Open the repository</a>
+    </div>
+  </section>
+</Site>
+
+<style>
+  .unavailable {
+    max-width: 44rem;
+  }
+
+  .unavailable h1 {
+    font-size: clamp(2.25rem, 5vw, 3.5rem);
+  }
+
+  .unavailable .lead {
+    margin-bottom: 2rem;
+  }
+</style>

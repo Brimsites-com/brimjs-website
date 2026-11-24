@@ -1,0 +1,200 @@
+---
+import { Code } from "astro:components";
+import { Link, Text } from "brimjs/components";
+import { ember } from "../lib/ember.ts";
+
+/** A content type from its declaration to the owner's form to the published page. The form and page are drawings. */
+const code = `import { defineContentType } from "brimjs";
+import ProjectPage from "../templates/ProjectPage.astro";
+
+export const project = defineContentType({
+  key: "project",
+  label: "Projects",
+  singular: "Project",
+  slug: "projects",
+  component: ProjectPage,
+  ordered: true,
+  fields: [
+    { name: "client", label: "Client", type: "text" },
+    { name: "year", label: "Year", type: "number" },
+    { name: "cover", label: "Photo",
+      type: "image", required: true },
+    { name: "photos", label: "Gallery", type: "gallery" },
+    { name: "story", label: "Story", type: "blocks" },
+  ],
+});`;
+
+const fields = [
+  ["Title", "Harbour Towers"],
+  ["Client", "Norrvik Port"],
+  ["Year", "2025"],
+  ["Photo", "towers-dusk.jpg"],
+];
+---
+
+<section class="section types" id="content-types">
+  <div class="container">
+    <div class="head">
+      <Text nodeId="types-title-2" as="h2">
+        Declare it once. The owner keeps it going.
+      </Text>
+      <div>
+        <Text nodeId="types-lead-2" class="lead">
+          Projects, articles, products, people: describe the fields in TypeScript. The owner gets a form, every published
+          item gets a page, and lists fill themselves.
+        </Text>
+        <Link nodeId="types-link" href="/docs/content-types" class="types__link">Content types</Link>
+      </div>
+    </div>
+
+    <div class="types__flow">
+      <div class="codebox types__code">
+        <p class="codebox__file">src/content-types/project.ts</p>
+        <Code code={code} lang="ts" theme={ember} />
+      </div>
+      <div class="types__form" aria-hidden="true">
+        <p class="types__form-title">New project</p>
+        {fields.map(([label, value]) => (
+          <p class="types__field">
+            <span>{label}</span>
+            <b>{value}</b>
+          </p>
+        ))}
+        <span class="types__create">Create Project</span>
+      </div>
+      <figure class="types__page">
+        <img src="/images/examples/project.jpg" alt="Glass towers seen from the street at dusk" width="900" height="600" loading="lazy" />
+        <figcaption>
+          <strong>Harbour Towers</strong>
+          <span>Norrvik Port, 2025</span>
+          <code>/projects/harbour-towers</code>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .types :global(.types__link) {
+    display: inline-block;
+    margin-top: 1rem;
+    color: var(--accent-text);
+    text-underline-offset: 0.25em;
+  }
+
+  .types__flow {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+  }
+
+  .types__code {
+    grid-area: 1 / 1 / 3 / 8;
+    align-self: start;
+    padding-bottom: 3rem;
+  }
+
+  .types__page {
+    position: relative;
+    grid-area: 1 / 7 / 2 / 13;
+    z-index: 1;
+    margin: 3.5rem 0 0;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: #12181a;
+    color: #fff;
+  }
+
+  .types__page img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 11;
+    object-fit: cover;
+  }
+
+  .types__page figcaption {
+    position: absolute;
+    inset: auto 0 0;
+    display: grid;
+    justify-items: end;
+    padding: 5rem 1.75rem 1.5rem;
+    background: linear-gradient(transparent, rgb(10 14 16 / 0.85));
+  }
+
+  .types__page strong {
+    font: 400 2.4rem/1.1 "Iowan Old Style", Palatino, Georgia, serif;
+  }
+
+  .types__page code {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+  }
+
+  .types__form {
+    grid-area: 2 / 6 / 3 / 10;
+    z-index: 2;
+    display: grid;
+    gap: 0.75rem;
+    margin-top: -3.5rem;
+    padding: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+    box-shadow: 0 40px 70px -45px rgb(20 20 22 / 0.6);
+  }
+
+  .types__form p {
+    margin: 0;
+  }
+
+  .types__form-title {
+    font-weight: 600;
+    font-size: 1.15rem;
+  }
+
+  .types__field {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    align-items: center;
+    font-size: 0.925rem;
+    color: var(--ink-2);
+  }
+
+  .types__field b {
+    padding: 0.45rem 0.7rem;
+    border-radius: 0.35rem;
+    background: var(--paper-2);
+    color: var(--ink);
+    font-weight: 400;
+  }
+
+  .types__create {
+    justify-self: end;
+    padding: 0.55rem 1rem;
+    border-radius: 0.4rem;
+    background: var(--ink);
+    color: #fff;
+    font-size: 0.925rem;
+    font-weight: 600;
+  }
+
+  @media (max-width: 860px) {
+    .types__flow {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+
+    .types__code,
+    .types__form,
+    .types__page {
+      grid-area: auto;
+      margin: 0;
+      padding-bottom: 1.25rem;
+    }
+
+    .types__page {
+      padding: 0;
+    }
+  }
+</style>

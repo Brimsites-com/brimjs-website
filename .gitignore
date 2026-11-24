@@ -1,0 +1,7 @@
+node_modules
+dist
+.astro
+# The local database: content, users and form responses.
+.brim
+# Images uploaded in the editor.
+public/uploads

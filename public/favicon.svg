@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="296 161 691 917" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">Brim logo</title>
+  <desc id="desc">Geometric letter B in orange and red with a detached orange square above its upper right corner. Transparent background.</desc>
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="var(--brim-logo-gold-start, #ff923a)"/>
+      <stop offset="1" stop-color="var(--brim-logo-gold-end, #ff8b33)"/>
+    </linearGradient>
+    <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="var(--brim-logo-orange-start, #ff6928)"/>
+      <stop offset="1" stop-color="var(--brim-logo-orange-end, #ff7029)"/>
+    </linearGradient>
+    <linearGradient id="vermilion" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="var(--brim-logo-vermilion-start, #ff4629)"/>
+      <stop offset="1" stop-color="var(--brim-logo-vermilion-end, #ff4a29)"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="var(--brim-logo-red-start, #ff2f3b)"/>
+      <stop offset="1" stop-color="var(--brim-logo-red-end, #ff3038)"/>
+    </linearGradient>
+    <clipPath id="body-clip">
+      <path clip-rule="evenodd" d="M342 303H707Q712 303 712 308V451H871Q876 451 876 456V707H942Q947 707 947 712V937Q947 942 942 942H876V1033Q876 1038 871 1038H342Q337 1038 337 1033V308Q337 303 342 303ZM509 469V607H699V469ZM509 751V885H749V751Z"/>
+    </clipPath>
+  </defs>
+  <g id="body" clip-path="url(#body-clip)">
+    <path id="lower-bowl" fill="url(#red)" fill-rule="evenodd" d="M337 303H947V1038H337ZM509 469V607H699V469ZM509 751V885H749V751Z"/>
+    <path id="upper-bowl" fill="url(#orange)" fill-rule="evenodd" d="M337 303H876V751H337ZM509 469V607H699V469Z"/>
+    <path id="top-left-tile" fill="url(#gold)" d="M337 303H509V469H337Z"/>
+    <path id="middle-left-tile" fill="url(#vermilion)" d="M337 607H509V751H337Z"/>
+    <path id="middle-right-tile" fill="url(#vermilion)" d="M699 607H876V751H699Z"/>
+  </g>
+  <rect id="floating-square" x="755" y="202" width="183" height="186" rx="5" fill="url(#gold)"/>
+</svg>

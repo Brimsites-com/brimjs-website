@@ -1,0 +1,319 @@
+---
+import { type Doc, groupDocs } from "../lib/docs.ts";
+import type { Heading } from "../lib/markdown.ts";
+import Site from "./Site.astro";
+
+/**
+ * The docs shell: the sidebar of every doc (grouped by section), the page itself, and "On this page" from the
+ * page's headings. The docs are Markdown files in docs/ of the Brim.js repository, read from main.
+ */
+interface Props {
+  title: string;
+  description?: string;
+  docs: Doc[];
+  current?: string;
+  headings?: Heading[];
+  sourceUrl?: string;
+}
+
+const { title, description, docs, current, headings = [], sourceUrl } = Astro.props;
+const groups = groupDocs(docs);
+const index = docs.findIndex((doc) => doc.slug === current);
+const previous = index > 0 ? docs[index - 1] : undefined;
+const next = index >= 0 && index < docs.length - 1 ? docs[index + 1] : undefined;
+---
+
+<Site title={`${title} — Brim.js docs`} description={description}>
+  <div class="docs-shell">
+    <aside class="docs-side" aria-label="Docs">
+      <details class="docs-side__menu" open>
+        <summary>
+          <span class="docs-side__summary-label">Docs</span>
+          <span class="docs-side__current">{docs[index]?.title ?? "Overview"}</span>
+        </summary>
+        <nav>
+          <a class="docs-side__home" href="/docs" aria-current={!current ? "page" : undefined}>Overview</a>
+          {groups.map((group) => (
+            <div class="docs-side__group">
+              <p class="docs-side__label">{group.section}</p>
+              <ul>
+                {group.docs.map((doc) => (
+                  <li>
+                    <a href={`/docs/${doc.slug}`} aria-current={doc.slug === current ? "page" : undefined}>
+                      {doc.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+      </details>
+    </aside>
+
+    <article class="docs-main">
+      <slot />
+      {sourceUrl && (
+        <p class="docs-source">
+          <a href={sourceUrl} target="_blank" rel="noreferrer">
+            Edit this page on GitHub
+          </a>
+        </p>
+      )}
+      {(previous || next) && (
+        <nav class="docs-pager" aria-label="Previous and next">
+          {previous ? (
+            <a href={`/docs/${previous.slug}`}>
+              <span>Previous</span>
+              {previous.title}
+            </a>
+          ) : (
+            <span />
+          )}
+          {next && (
+            <a href={`/docs/${next.slug}`} class="docs-pager__next">
+              <span>Next</span>
+              {next.title}
+            </a>
+          )}
+        </nav>
+      )}
+    </article>
+
+    <aside class="docs-toc" aria-label="On this page">
+      {headings.length > 0 && (
+        <>
+          <p class="docs-side__label">On this page</p>
+          <ul>
+            {headings.map((heading) => (
+              <li class={heading.level === 3 ? "is-sub" : undefined}>
+                <a href={`#${heading.id}`}>{heading.text}</a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </aside>
+  </div>
+</Site>
+
+<script>
+  // On small screens the menu starts folded; it is open by default so it shows without scripts.
+  if (matchMedia("(max-width: 860px)").matches) {
+    for (const menu of document.querySelectorAll<HTMLDetailsElement>(".docs-side__menu")) menu.open = false;
+  }
+
+  // Copy buttons of code blocks rendered from Markdown.
+  document.addEventListener("click", async (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-copy-code]");
+    const code = button?.parentElement?.querySelector("pre");
+    if (!button || !code) return;
+    try {
+      await navigator.clipboard.writeText(code.innerText);
+      button.textContent = "Copied";
+    } catch {
+      getSelection()?.selectAllChildren(code);
+      button.textContent = "Press ⌘C";
+    }
+    setTimeout(() => (button.textContent = "Copy"), 1600);
+  });
+</script>
+
+<style>
+  .docs-shell {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr) 12.5rem;
+    gap: clamp(2rem, 4vw, 4.5rem);
+    width: min(100% - 2 * var(--gutter), 86rem);
+    margin-inline: auto;
+    padding-block: 3rem 7rem;
+  }
+
+  .docs-side,
+  .docs-toc {
+    position: sticky;
+    top: 5.5rem;
+    align-self: start;
+    max-height: calc(100vh - 7rem);
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+
+  .docs-side__menu > summary {
+    display: none;
+  }
+
+  .docs-side__label {
+    margin: 0 0 0.5rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .docs-side__group {
+    margin-top: 1.75rem;
+  }
+
+  .docs-side ul,
+  .docs-toc ul {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .docs-side nav a {
+    display: block;
+    margin-left: -1px;
+    padding: 0.32rem 0 0.32rem 0.85rem;
+    border-left: 2px solid transparent;
+    font-size: 0.93rem;
+    line-height: 1.4;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  .docs-side ul {
+    border-left: 1px solid var(--line);
+  }
+
+  .docs-side nav a:hover {
+    color: var(--ink);
+  }
+
+  .docs-side nav a[aria-current="page"] {
+    border-left-color: var(--accent);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .docs-side nav .docs-side__home {
+    margin-left: 0;
+    padding-left: 0;
+    border: 0;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .docs-toc .docs-side__label {
+    font-size: 0.8rem;
+  }
+
+  .docs-toc a {
+    display: block;
+    padding: 0.28rem 0;
+    font-size: 0.84rem;
+    line-height: 1.4;
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  .docs-toc a:hover {
+    color: var(--ink);
+  }
+
+  .docs-toc .is-sub a {
+    padding-left: 0.85rem;
+  }
+
+  .docs-main {
+    min-width: 0;
+    max-width: 46rem;
+  }
+
+  .docs-source {
+    margin: 4rem 0 0;
+    font-size: 0.9rem;
+  }
+
+  .docs-source a {
+    color: var(--ink-2);
+    text-underline-offset: 0.2em;
+  }
+
+  .docs-pager {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .docs-pager a {
+    display: grid;
+    gap: 0.15rem;
+    font-family: var(--display);
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .docs-pager a:hover {
+    color: var(--accent);
+  }
+
+  .docs-pager span {
+    font-family: var(--font);
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+
+  .docs-pager__next {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  @media (max-width: 1180px) {
+    .docs-shell {
+      grid-template-columns: 14rem minmax(0, 1fr);
+    }
+
+    .docs-toc {
+      display: none;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .docs-shell {
+      grid-template-columns: 1fr;
+      padding-top: 1rem;
+      gap: 2rem;
+    }
+
+    .docs-side {
+      position: static;
+      max-height: none;
+      overflow: visible;
+    }
+
+    .docs-side__menu {
+      border: 1px solid var(--line);
+      border-radius: 0.5rem;
+      background: var(--paper-2);
+    }
+
+    .docs-side__menu > summary {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.8rem 1rem;
+      cursor: pointer;
+      list-style: none;
+      font-size: 0.95rem;
+    }
+
+    .docs-side__summary-label {
+      color: var(--ink-2);
+    }
+
+    .docs-side__current {
+      font-weight: 600;
+    }
+
+    .docs-side__menu nav {
+      padding: 0 1rem 1.25rem;
+    }
+  }
+</style>

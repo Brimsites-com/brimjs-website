@@ -1,0 +1,229 @@
+---
+import { Link, Text } from "brimjs/components";
+import Logo from "./Logo.astro";
+import QuickStart from "./QuickStart.astro";
+import { BRIMSITES, BRIMSITES_DASHBOARD } from "./navigation.ts";
+
+/** Going live: Brimsites first, then your own server and static files. */
+const runs = [
+  ["Connect a repository or drop a folder", "Every push to the linked branch deploys again."],
+  ["Everything Brim.js needs, running", "The server, the database, the editor, forms and the site MCP, in the site's own container."],
+  ["Cached on a CDN, live in a second", "Pages are served from the edge, and a saved change replaces them."],
+  ["Roll back, export, restore", "Every deploy has its log, and content moves in and out with a copy kept first."],
+];
+---
+
+<section class="deploy" id="deploy">
+  <div class="container">
+    <Text nodeId="deploy-title" as="h2" class="deploy__title">
+      Made with Brim.js. At home on Brimsites.
+    </Text>
+    <div class="deploy__grid">
+      <div>
+        <Text nodeId="deploy-lead" class="lead">
+          Brimsites is the hosting from the team that makes Brim.js. Connect your project and it runs the whole site,
+          editor included. It starts free.
+        </Text>
+        <div class="deploy__actions">
+          <Link nodeId="deploy-start" href={BRIMSITES_DASHBOARD} class="btn deploy__main">Deploy on Brimsites</Link>
+          <Link nodeId="deploy-prices" href={`${BRIMSITES}/pricing`} class="btn deploy__second">See prices</Link>
+        </div>
+        <dl class="deploy__list">
+          {runs.map(([name, text], i) => (
+            <div>
+              <dt><Text nodeId={`deploy-${i + 1}-title`} as="span">{name}</Text></dt>
+              <dd><Text nodeId={`deploy-${i + 1}-text`} as="span">{text}</Text></dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <div class="deploy__term">
+        <p class="deploy__term-title">In your project</p>
+        <pre><code><i>$</i> npm install -g @brimsites/brimsites
+<i>$</i> brimsites login
+<i>$</i> brimsites sites create "My site" --link
+<i>$</i> brimsites deploy --wait</code></pre>
+        <p class="deploy__term-title">Bring your local content online</p>
+        <pre><code><i>$</i> brimsites restore --content replace --yes</code></pre>
+        <p class="deploy__live"><Logo /> my-site.brimsites.com</p>
+      </div>
+    </div>
+
+    <div class="deploy__own">
+      <p>
+        <b><Text nodeId="deploy-own-title" as="span">Your own server</Text></b>
+        <Text nodeId="deploy-own-text" as="span">Any machine with Node and a disk: npm run build, then npm start.</Text>
+      </p>
+      <p>
+        <b><Text nodeId="deploy-static-title" as="span">Static files</Text></b>
+        <Text nodeId="deploy-static-text" as="span">npm run build:static, for any host, without the editor and forms.</Text>
+      </p>
+      <Link nodeId="deploy-docs" href="/docs/deploy" class="deploy__docs">All the ways to deploy</Link>
+    </div>
+  </div>
+</section>
+
+<section class="section begin">
+  <div class="container begin__grid">
+    <Text nodeId="begin-title" as="h2">
+      Start one now. Let your agent do the typing.
+    </Text>
+    <div>
+      <QuickStart id="begin-start" />
+      <Link nodeId="begin-guide" href="/docs/getting-started" class="begin__guide">Read the guide first</Link>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* The one place the whole gradient fills the page. */
+  .deploy {
+    padding-block: var(--space) clamp(2rem, 4vw, 3.5rem);
+    background: var(--hot-gradient);
+    color: #fff;
+  }
+
+  .deploy :global(.deploy__title) {
+    max-width: 11ch;
+    margin-bottom: clamp(2rem, 4vw, 3.5rem);
+    font-size: clamp(2.75rem, 8.4vw, 8rem);
+    line-height: 0.95;
+  }
+
+  .deploy :global(.lead) {
+    margin: 0;
+    color: #fff;
+  }
+
+  .deploy__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: clamp(2.5rem, 6vw, 6rem);
+    align-items: start;
+  }
+
+  .deploy__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 1.75rem 0 2.75rem;
+  }
+
+  .deploy :global(.deploy__main) {
+    background: #fff;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .deploy :global(.deploy__second) {
+    border-color: #fff;
+    color: #fff;
+  }
+
+  .deploy__list {
+    display: grid;
+    gap: 1.25rem;
+    margin: 0;
+  }
+
+  .deploy__list dt {
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .deploy__list dd,
+  .deploy__own p {
+    font-weight: 500;
+  }
+
+  .deploy__list dd {
+    margin: 0.1rem 0 0;
+  }
+
+  .deploy__term {
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+    border-radius: var(--radius);
+    background: var(--night);
+    color: var(--night-ink);
+  }
+
+  .deploy__term-title {
+    margin: 0 0 0.6rem;
+    color: var(--night-ink-2);
+  }
+
+  .deploy__term pre {
+    margin: 0 0 1.75rem;
+    overflow-x: auto;
+    font-size: clamp(0.82rem, 1.25vw, 1rem);
+    line-height: 2;
+  }
+
+  .deploy__term i {
+    color: var(--brand-gold);
+    font-style: normal;
+  }
+
+  .deploy__live {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin: 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--night-line);
+    font-family: var(--display);
+    font-size: clamp(1.2rem, 2.4vw, 2rem);
+    letter-spacing: -0.03em;
+  }
+
+  .deploy__own {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 3rem;
+    align-items: end;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    padding-top: 1.5rem;
+    border-top: 1px solid rgb(255 255 255 / 0.5);
+  }
+
+  .deploy__own p {
+    flex: 1 1 18rem;
+    margin: 0;
+  }
+
+  .deploy__own b {
+    display: block;
+    font-weight: 600;
+  }
+
+  .deploy :global(.deploy__docs) {
+    font-weight: 600;
+    text-underline-offset: 0.25em;
+  }
+
+  .begin__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem clamp(2rem, 6vw, 6rem);
+    align-items: start;
+  }
+
+  .begin__grid :global(h2) {
+    margin: 0;
+  }
+
+  .begin :global(.begin__guide) {
+    display: inline-block;
+    margin-top: 1rem;
+    color: var(--accent-text);
+    text-underline-offset: 0.25em;
+  }
+
+  @media (max-width: 860px) {
+    .deploy__grid,
+    .begin__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

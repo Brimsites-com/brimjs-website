@@ -1,0 +1,185 @@
+---
+import { Text } from "brimjs/components";
+
+/** Where Brim.js stands next to the two usual choices. Said fairly: what each is better at is below the table. */
+const rows: [string, string, string, string][] = [
+  ["The design", "Any design, in real code", "Their sections and templates, adjusted", "A theme, or a page builder plugin"],
+  ["How the owner edits", "Clicks on the page and types", "Clicks on the page and types", "In the dashboard, block by block"],
+  ["What an edit can break", "Not the layout: that stays in code", "The layout, which moves with the content", "Depends on the theme and its blocks"],
+  ["The code", "Yours, in Git", "Inside their platform", "PHP themes and plugins"],
+  ["Forms, SEO, languages, redirects", "Built in", "Built in, often by plan", "Mostly plugins"],
+  ["AI agents", "Write the site, then edit it through its MCP", "Whatever AI the builder offers", "Through plugins"],
+  ["Keeping it up to date", "One package", "Done for you", "Core, theme and every plugin"],
+  ["Where it runs", "Brimsites, your own server or static files", "On their platform", "Any PHP host"],
+  ["Leaving", "Your code, one SQLite file and the uploads", "Often an export of some content", "Your files and a MySQL database"],
+];
+---
+
+<section class="section cmp" id="compare">
+  <div class="container">
+    <div class="head">
+      <Text nodeId="compare-title" as="h2">
+        Builder or WordPress? You need neither.
+      </Text>
+      <Text nodeId="compare-lead" class="lead">
+        A builder is easy to edit but holds the design back. WordPress can be anything, once enough plugins agree.
+        Brim.js keeps the code yours and the page editable.
+      </Text>
+    </div>
+
+    <div class="cmp__scroll" tabindex="0" role="region" aria-label="Brim.js compared with website builders and WordPress">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col"><span class="sr-only">What</span></th>
+            <th scope="col" class="cmp__us">Brim.js</th>
+            <th scope="col">Website builders</th>
+            <th scope="col">WordPress</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([what, us, builder, wp], i) => (
+            <tr>
+              <th scope="row"><Text nodeId={`compare-${i + 1}-what`} as="span">{what}</Text></th>
+              <td class="cmp__us"><Text nodeId={`compare-${i + 1}-brim`} as="span">{us}</Text></td>
+              <td><Text nodeId={`compare-${i + 1}-builder`} as="span">{builder}</Text></td>
+              <td><Text nodeId={`compare-${i + 1}-wordpress`} as="span">{wp}</Text></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <Text nodeId="compare-fair" class="cmp__fair">
+      When a template is enough and nobody will write code, a builder is quicker to start. When you need one particular
+      plugin, WordPress has more of them than anyone.
+    </Text>
+  </div>
+</section>
+
+<style>
+  .cmp {
+    background: var(--paper-2);
+  }
+
+  .cmp__scroll {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    min-width: 54rem;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+  }
+
+  th,
+  td {
+    padding: 1.05rem 1.25rem;
+    border-bottom: 1px solid var(--line);
+    font-weight: 400;
+    line-height: 1.4;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    padding-block: 1.1rem;
+    font-family: var(--display);
+    font-size: 1.4rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  tbody th {
+    padding-left: 0;
+    font-weight: 600;
+  }
+
+  td {
+    color: var(--ink-2);
+  }
+
+  /* One column in the brand's colours, top to bottom as in the pixel B. */
+  .cmp__us {
+    border-bottom-color: rgb(255 255 255 / 0.22);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  thead .cmp__us {
+    border-radius: var(--radius) var(--radius) 0 0;
+    background: #f74f1a;
+  }
+
+  tbody tr:last-child .cmp__us {
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+
+  tbody .cmp__us {
+    background: color-mix(in oklab, #f74f1a, #db202d calc(var(--row) * 1%));
+  }
+
+  tbody tr:nth-child(1) { --row: 8; }
+  tbody tr:nth-child(2) { --row: 18; }
+  tbody tr:nth-child(3) { --row: 28; }
+  tbody tr:nth-child(4) { --row: 38; }
+  tbody tr:nth-child(5) { --row: 48; }
+  tbody tr:nth-child(6) { --row: 58; }
+  tbody tr:nth-child(7) { --row: 68; }
+  tbody tr:nth-child(8) { --row: 78; }
+  tbody tr:nth-child(9) { --row: 88; }
+
+  .cmp :global(.cmp__fair) {
+    max-width: 44rem;
+    margin: 2rem 0 0;
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 700px) {
+    table,
+    tbody,
+    tr,
+    th,
+    td {
+      display: block;
+    }
+
+    table {
+      min-width: 0;
+    }
+
+    thead {
+      display: none;
+    }
+
+    tbody tr {
+      padding-block: 1.25rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th,
+    td,
+    tbody tr:last-child .cmp__us {
+      padding: 0.5rem 0;
+      border: 0;
+    }
+
+    tbody .cmp__us {
+      padding: 0.75rem 0.9rem !important;
+      border-radius: 0.4rem !important;
+    }
+
+    td::before {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 400;
+      opacity: 0.85;
+    }
+
+    td:nth-child(2)::before { content: "Brim.js"; }
+    td:nth-child(3)::before { content: "Website builders"; }
+    td:nth-child(4)::before { content: "WordPress"; }
+  }
+</style>

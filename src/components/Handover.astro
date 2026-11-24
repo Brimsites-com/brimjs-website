@@ -1,0 +1,197 @@
+---
+import { Link, Text, Video } from "brimjs/components";
+
+/** The editor on a real client's site, and what makes it safe to hand over. */
+const may: [string, boolean, boolean, boolean][] = [
+  ["Write texts, change pictures, start items", true, true, true],
+  ["Publish, hide and delete", true, true, false],
+  ["Add, move and delete pages", true, true, false],
+  ["Read form messages", true, true, false],
+  ["Templates, redirects and passwords", true, false, false],
+  ["Site settings and form emails", true, false, false],
+  ["Add people and change roles", true, false, false],
+];
+---
+
+<section class="handover" id="handover">
+  <div class="handover__band">
+    <div class="container">
+      <Text nodeId="handover-title-2" as="h2" class="handover__title">
+        Then hand over the keys.
+      </Text>
+      <div class="frame handover__frame">
+        <Video nodeId="handover-video" url="/videos/editor.mp4" posterUrl="/videos/editor.jpg" autoplay loop muted controls={false} />
+      </div>
+      <Text nodeId="handover-caption" class="handover__caption">
+        The editor on Cozy Homes, an interior designer's site in Bucharest.
+      </Text>
+    </div>
+  </div>
+
+  <div class="container handover__grid">
+    <div class="handover__notes">
+      <div>
+        <Text nodeId="handover-a-title" as="h3">Drafts until Save</Text>
+        <Text nodeId="handover-a-text" class="muted">
+          Edits on the page wait in a draft only the editor shows. Undo and Redo step through them, Discard throws them
+          away.
+        </Text>
+      </div>
+      <div>
+        <Text nodeId="handover-b-title" as="h3">90 days of history</Text>
+        <Text nodeId="handover-b-text" class="muted">
+          Who changed what, and when. Restore puts back a text, an item or a whole deleted page.
+        </Text>
+      </div>
+      <div>
+        <Text nodeId="handover-c-title" as="h3">Accounts that explain themselves</Text>
+        <Text nodeId="handover-c-text" class="muted">
+          Adding someone, changing a role or resetting access emails them from the site, with a link to choose their own
+          password. Forgot password works by itself.
+        </Text>
+      </div>
+      <Link nodeId="handover-link-2" href="/docs/editing" class="handover__link">Editing and handover</Link>
+    </div>
+
+    <div class="handover__roles">
+      <table>
+        <caption>The API and the MCP refuse what a role may not do.</caption>
+        <thead>
+          <tr>
+            <th scope="col"><span class="sr-only">What</span></th>
+            <th scope="col">Owner</th>
+            <th scope="col">Editor</th>
+            <th scope="col">Writer</th>
+          </tr>
+        </thead>
+        <tbody>
+          {may.map(([what, ...roles]) => (
+            <tr>
+              <th scope="row">{what}</th>
+              {roles.map((yes) => (
+                <td>
+                  <i class:list={[yes && "yes"]} />
+                  <span class="sr-only">{yes ? "Yes" : "No"}</span>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<style>
+  .handover {
+    padding-bottom: var(--space);
+  }
+
+  /* Colour above, paper below: the window sits across the edge. */
+  .handover__band {
+    padding-top: var(--space);
+    background: linear-gradient(var(--hot) 0 62%, var(--paper) 62%);
+  }
+
+  .handover :global(.handover__title) {
+    margin-bottom: clamp(2rem, 4vw, 3.5rem);
+    font-size: clamp(2.75rem, 7.4vw, 7rem);
+    color: #fff;
+  }
+
+  .handover__frame {
+    --frame-ratio: 1440 / 632;
+  }
+
+  .handover :global(.handover__caption) {
+    margin: 1rem 0 0;
+    color: var(--ink-2);
+  }
+
+  .handover__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(2.5rem, 7vw, 7rem);
+    margin-top: clamp(3rem, 6vw, 5rem);
+  }
+
+  .handover__notes {
+    display: grid;
+    align-content: start;
+    gap: 2rem;
+  }
+
+  .handover__notes :global(h3) {
+    margin-bottom: 0.35rem;
+  }
+
+  .handover__notes :global(p) {
+    margin: 0;
+  }
+
+  .handover :global(.handover__link) {
+    justify-self: start;
+    color: var(--accent-text);
+    text-underline-offset: 0.25em;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  caption {
+    padding-bottom: 1rem;
+    font-size: 1.1rem;
+    text-align: left;
+  }
+
+  th,
+  td {
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--line);
+    font-weight: 400;
+    text-align: left;
+  }
+
+  thead th {
+    font-weight: 600;
+  }
+
+  thead th:not(:first-child),
+  td {
+    width: 5rem;
+    text-align: center;
+  }
+
+  td i {
+    display: inline-block;
+    width: 1.1rem;
+    height: 1.1rem;
+    background: #ececf0;
+    vertical-align: middle;
+  }
+
+  td:nth-child(2) i.yes {
+    background: var(--brand-red);
+  }
+
+  td:nth-child(3) i.yes {
+    background: var(--brand-orange);
+  }
+
+  td:nth-child(4) i.yes {
+    background: var(--brand-gold);
+  }
+
+  @media (max-width: 860px) {
+    .handover__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    thead th:not(:first-child),
+    td {
+      width: 3.8rem;
+    }
+  }
+</style>

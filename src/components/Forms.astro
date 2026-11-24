@@ -1,0 +1,439 @@
+---
+import { Code } from "astro:components";
+import { Link, Text } from "brimjs/components";
+import { ember } from "../lib/ember.ts";
+
+/** A form in steps with card choices and a question asked only after an answer, then how the owner reads it. */
+const code = `export const quote = defineForm({
+  key: "quote",
+  name: "Quote request",
+  fields: [
+    { type: "step", label: "Your home" },
+    { name: "space", label: "What are we designing?",
+      type: "radio", display: "cards", required: true,
+      options: [
+        { label: "A flat", image: "/flat.jpg" },
+        { label: "A house", image: "/house.jpg" },
+        { label: "A garden", image: "/garden.jpg" },
+      ] },
+    { type: "step", label: "Where" },
+    { name: "city", label: "Which city?",
+      type: "radio", required: true,
+      options: ["Bucharest", "Cluj", "Other"] },
+    { name: "town", label: "Which town?", type: "text",
+      showWhen: { field: "city", equals: ["Other"] } },
+  ],
+});`;
+
+const spaces = [
+  { label: "A flat", image: "/images/examples/flat.jpg" },
+  { label: "A house", image: "/images/examples/house.jpg" },
+  { label: "A garden", image: "/images/examples/service.jpg" },
+];
+const cities = ["Bucharest", "Cluj", "Other"];
+---
+
+<section class="section forms" id="forms">
+  <div class="container">
+    <div class="head">
+      <Text nodeId="forms-title" as="h2">
+        Forms people finish.
+      </Text>
+      <div>
+        <Text nodeId="forms-lead" class="lead">
+          Ask in steps, with photos to click and questions that appear only when they matter. Answers are kept in the
+          site's database and emailed to the owner. Spam is stopped without a captcha.
+        </Text>
+        <Link nodeId="forms-link" href="/docs/forms" class="forms__link">How forms work</Link>
+      </div>
+    </div>
+
+    <div class="forms__grid">
+      <div class="forms__demo" data-form-demo>
+        <form class="forms__form" novalidate>
+          <p class="forms__count"><span data-count>1</span> / 2</p>
+          <div class="forms__progress"><i data-progress></i></div>
+          <fieldset data-step>
+            <legend>What are we designing?</legend>
+            <div class="forms__cards">
+              {spaces.map((space) => (
+                <label>
+                  <input type="radio" name="space" value={space.label} />
+                  <img src={space.image} alt="" width="300" height="200" loading="lazy" />
+                  <span>{space.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset data-step hidden>
+            <legend>Which city?</legend>
+            <div class="forms__list">
+              {cities.map((city) => (
+                <label>
+                  <input type="radio" name="city" value={city} />
+                  <span>{city}</span>
+                </label>
+              ))}
+            </div>
+            <label class="forms__town" hidden data-town>
+              Which town?
+              <input type="text" name="town" autocomplete="off" />
+            </label>
+            <div class="forms__actions">
+              <button type="button" data-back>Back</button>
+              <button type="submit">Send</button>
+            </div>
+            <p class="forms__error" data-error role="alert" hidden></p>
+          </fieldset>
+        </form>
+        <div class="forms__response" data-response hidden tabindex="-1">
+          <p class="forms__response-title">Quote request, as the owner reads it</p>
+          <p class="forms__q">What are we designing?</p>
+          <div class="forms__cards forms__cards--read">
+            {spaces.map((space) => (
+              <div data-pick={space.label}>
+                <img src={space.image} alt="" width="300" height="200" loading="lazy" />
+                <span>{space.label}</span>
+              </div>
+            ))}
+          </div>
+          <p class="forms__q">Which city?</p>
+          <p class="forms__a" data-city></p>
+          <button type="button" data-again>Fill it in again</button>
+        </div>
+      </div>
+
+      <div class="codebox">
+        <p class="codebox__file">src/forms.ts</p>
+        <Code code={code} lang="ts" theme={ember} />
+      </div>
+    </div>
+
+    <ul class="forms__notes">
+      <li><Text nodeId="forms-note-1" as="span">The owner adds steps, cards and conditions in the sidebar, and sees each step on the page while changing it.</Text></li>
+      <li><Text nodeId="forms-note-2" as="span">Each response shows the cards as they were asked, with the picked ones marked. The email links straight to it.</Text></li>
+      <li><Text nodeId="forms-note-3" as="span">The visitor's browser does a little work before it sends, and more while the site is attacked. Turnstile and hCaptcha are there if you want them.</Text></li>
+      <li><Text nodeId="forms-note-4" as="span">Emails are the site's code: form messages, invitations, role changes and resets, written in src/emails.ts.</Text></li>
+    </ul>
+  </div>
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-form-demo]")) {
+    const form = root.querySelector("form")!;
+    const steps = [...form.querySelectorAll<HTMLElement>("[data-step]")];
+    const town = form.querySelector<HTMLElement>("[data-town]")!;
+    const townInput = town.querySelector("input")!;
+    const error = form.querySelector<HTMLElement>("[data-error]")!;
+    const response = root.querySelector<HTMLElement>("[data-response]")!;
+    const go = (n: number, focus = true) => {
+      steps.forEach((step, i) => (step.hidden = i !== n));
+      form.querySelector("[data-count]")!.textContent = String(n + 1);
+      form.querySelector<HTMLElement>("[data-progress]")!.style.width = n ? "100%" : "50%";
+      if (focus) steps[n].querySelector("input")?.focus({ preventScroll: true });
+    };
+    const value = (name: string) => String(new FormData(form).get(name) ?? "").trim();
+    form.addEventListener("change", (event) => {
+      const input = event.target as HTMLInputElement;
+      if (input.name === "city") {
+        town.hidden = input.value !== "Other";
+        error.hidden = true;
+        if (!town.hidden) townInput.focus();
+      }
+    });
+    // As autoAdvance does: a picked card goes on by itself. A click only, so arrow keys can still look around.
+    form.addEventListener("click", (event) => {
+      const input = (event.target as HTMLElement).closest<HTMLInputElement>('input[name="space"]');
+      if (input && (event as MouseEvent).detail > 0) setTimeout(() => go(1), 260);
+    });
+    form.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || !(event.target as HTMLElement).matches('input[name="space"]:checked')) return;
+      event.preventDefault();
+      go(1);
+    });
+    for (const label of form.querySelectorAll<HTMLElement>(".forms__cards label"))
+      label.addEventListener("click", (event) => {
+        if (event.target instanceof HTMLInputElement) return;
+        setTimeout(() => go(1), 320);
+      });
+    form.querySelector("[data-back]")!.addEventListener("click", () => go(0));
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const city = value("city");
+      const problem = !city ? "Pick a city." : city === "Other" && !value("town") ? "Write the town." : "";
+      error.textContent = problem;
+      error.hidden = !problem;
+      if (problem) return;
+      for (const card of response.querySelectorAll<HTMLElement>("[data-pick]")) card.classList.toggle("is-picked", card.dataset.pick === value("space"));
+      response.querySelector("[data-city]")!.textContent = city === "Other" ? `Other: ${value("town")}` : city;
+      form.hidden = true;
+      response.hidden = false;
+      response.focus({ preventScroll: true });
+    });
+    response.querySelector("[data-again]")!.addEventListener("click", () => {
+      form.reset();
+      town.hidden = true;
+      form.hidden = false;
+      response.hidden = true;
+      go(0);
+    });
+  }
+</script>
+
+<style>
+  .forms :global(.forms__link) {
+    display: inline-block;
+    margin-top: 1rem;
+    color: var(--accent-text);
+    text-underline-offset: 0.25em;
+  }
+
+  .forms__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .forms__demo {
+    display: grid;
+    align-content: center;
+    min-height: 32rem;
+    padding: clamp(1.25rem, 4vw, 3.5rem);
+    border-radius: var(--radius);
+    background: var(--hot);
+    color: #fff;
+  }
+
+  .forms__count {
+    margin: 0 0 0.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .forms__progress {
+    height: 8px;
+    margin-bottom: 2rem;
+    background: rgb(255 255 255 / 0.3);
+  }
+
+  .forms__progress i {
+    display: block;
+    width: 50%;
+    height: 100%;
+    background: #fff;
+    transition: width 0.3s ease;
+  }
+
+  fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  legend {
+    padding: 0;
+    margin-bottom: 1.25rem;
+    font-family: var(--display);
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  .forms__cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .forms__cards label,
+  .forms__cards--read > div {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background: #fff;
+    color: var(--ink);
+    outline: 3px solid transparent;
+    cursor: pointer;
+  }
+
+  .forms__cards input,
+  .forms__list input {
+    position: absolute;
+    opacity: 0;
+  }
+
+  .forms__cards img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+
+  .forms__cards span {
+    display: block;
+    padding: 0.7rem 0.85rem;
+    font-weight: 600;
+  }
+
+  .forms__cards label:hover,
+  .forms__list label:hover {
+    outline-color: rgb(20 20 22 / 0.4);
+  }
+
+  .forms__cards label:has(:checked),
+  .forms__cards label:has(:focus-visible),
+  .forms__list label:has(:checked),
+  .forms__list label:has(:focus-visible) {
+    outline-color: var(--ink);
+  }
+
+  .forms__list {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .forms__list label {
+    position: relative;
+    padding: 0.9rem 1.1rem;
+    border-radius: 0.5rem;
+    background: #fff;
+    color: var(--ink);
+    font-weight: 600;
+    outline: 3px solid transparent;
+    cursor: pointer;
+  }
+
+  .forms__town {
+    display: grid;
+    gap: 0.4rem;
+    margin-top: 1rem;
+    font-weight: 600;
+  }
+
+  .forms__town[hidden] {
+    display: none;
+  }
+
+  .forms__town input {
+    padding: 0.85rem 1rem;
+    border: 2px solid var(--ink);
+    border-radius: 0.5rem;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+  }
+
+  .forms__actions {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+  }
+
+  .forms__demo button {
+    padding: 0.75rem 1.4rem;
+    border: 1px solid #fff;
+    border-radius: 0.4rem;
+    background: transparent;
+    color: #fff;
+    font: 600 1rem var(--font);
+    cursor: pointer;
+  }
+
+  .forms__demo button[type="submit"] {
+    background: #fff;
+    color: var(--ink);
+  }
+
+  .forms__error {
+    margin: 0.9rem 0 0;
+    font-weight: 600;
+  }
+
+  .forms__response {
+    outline: none;
+  }
+
+  .forms__response-title {
+    margin-bottom: 1.5rem;
+    font-family: var(--display);
+    font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+
+  .forms__q {
+    margin: 0 0 0.6rem;
+  }
+
+  .forms__a {
+    margin: 0 0 1.5rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  .forms__cards--read {
+    max-width: 24rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .forms__cards--read > div {
+    cursor: default;
+  }
+
+  .forms__cards--read > div:not(.is-picked) {
+    opacity: 0.45;
+  }
+
+  .forms__cards--read > .is-picked {
+    outline-color: var(--ink);
+  }
+
+  .forms__cards--read img {
+    aspect-ratio: 4 / 3;
+  }
+
+  .forms__cards--read span {
+    padding: 0.45rem 0.6rem;
+    font-size: 0.9rem;
+  }
+
+  .forms__notes {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 960px) {
+    .forms__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .forms__notes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .forms__demo {
+      min-height: 0;
+    }
+
+    .forms__notes {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+
+    .forms__cards {
+      gap: 0.5rem;
+    }
+
+    .forms__cards span {
+      padding: 0.5rem;
+      font-size: 0.9rem;
+    }
+  }
+</style>

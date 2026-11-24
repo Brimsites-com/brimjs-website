@@ -1,0 +1,43 @@
+---
+/** The Brim symbol: the pixel B in the brand gradient, the same mark as Brimsites. */
+const uid = "brim-logo";
+---
+
+<svg class="logo-mark" viewBox="296 161 691 917" width="22" height="29" aria-hidden="true">
+  <defs>
+    <linearGradient id={`${uid}-gold`} x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ff923a" />
+      <stop offset="1" stop-color="#ff8b33" />
+    </linearGradient>
+    <linearGradient id={`${uid}-orange`} x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ff6928" />
+      <stop offset="1" stop-color="#ff7029" />
+    </linearGradient>
+    <linearGradient id={`${uid}-vermilion`} x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ff4629" />
+      <stop offset="1" stop-color="#ff4a29" />
+    </linearGradient>
+    <linearGradient id={`${uid}-red`} x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#ff2f3b" />
+      <stop offset="1" stop-color="#ff3038" />
+    </linearGradient>
+    <clipPath id={`${uid}-clip`}>
+      <path
+        clip-rule="evenodd"
+        d="M342 303H707Q712 303 712 308V451H871Q876 451 876 456V707H942Q947 707 947 712V937Q947 942 942 942H876V1033Q876 1038 871 1038H342Q337 1038 337 1033V308Q337 303 342 303ZM509 469V607H699V469ZM509 751V885H749V751Z"
+      ></path>
+    </clipPath>
+  </defs>
+  <g clip-path={`url(#${uid}-clip)`}>
+    <path
+      fill={`url(#${uid}-red)`}
+      fill-rule="evenodd"
+      d="M337 303H947V1038H337ZM509 469V607H699V469ZM509 751V885H749V751Z"
+    ></path>
+    <path fill={`url(#${uid}-orange)`} fill-rule="evenodd" d="M337 303H876V751H337ZM509 469V607H699V469Z"></path>
+    <path fill={`url(#${uid}-gold)`} d="M337 303H509V469H337Z"></path>
+    <path fill={`url(#${uid}-vermilion)`} d="M337 607H509V751H337Z"></path>
+    <path fill={`url(#${uid}-vermilion)`} d="M699 607H876V751H699Z"></path>
+  </g>
+  <rect x="755" y="202" width="183" height="186" rx="5" fill={`url(#${uid}-gold)`}></rect>
+</svg>

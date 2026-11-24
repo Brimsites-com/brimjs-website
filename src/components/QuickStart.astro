@@ -1,0 +1,305 @@
+---
+import { RichText, Text } from "brimjs/components";
+
+/**
+ * Two ways to start: the create command, or a prompt for a coding agent. Both are Brim primitives, so the owner
+ * can change them in the editor, and the copy buttons copy what the page shows.
+ */
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const docs = new URL("/docs", Astro.site ?? "https://brimjs.com").href.replace("https://", "");
+---
+
+<div class="qs" data-quickstart>
+  <div class="qs__tabs" role="tablist" aria-label="How to start">
+    <button type="button" role="tab" id={`${id}-tab-cli`} aria-controls={`${id}-cli`} aria-selected="true">
+      <span class="qs__dot"></span>Terminal
+    </button>
+    <button
+      type="button"
+      role="tab"
+      id={`${id}-tab-agent`}
+      aria-controls={`${id}-agent`}
+      aria-selected="false"
+      tabindex="-1"
+    >
+      <span class="qs__dot"></span>Tell your agent
+    </button>
+  </div>
+
+  <div class="qs__panel" role="tabpanel" id={`${id}-cli`} aria-labelledby={`${id}-tab-cli`}>
+    <div class="qs__command">
+      <span class="qs__prompt" aria-hidden="true">
+        $
+      </span>
+      <code data-copy-source>
+        <Text nodeId={`${id}-command`} as="span">
+          npm create brim@latest my-site
+        </Text>
+      </code>
+      <button type="button" class="qs__copy" data-copy aria-label="Copy the command">
+        <span class="qs__copy-label">Copy</span>
+      </button>
+    </div>
+    <Text nodeId={`${id}-cli-note`} class="qs__note">
+      Then npm install, npx brim user add you@example.com and npm run dev. The editor is at /admin/edit.
+    </Text>
+  </div>
+
+  <div class="qs__panel" role="tabpanel" id={`${id}-agent`} aria-labelledby={`${id}-tab-agent`} hidden>
+    <div class="qs__prompt-box">
+      <RichText nodeId={`${id}-prompt`} class="qs__agent" data-copy-source>
+        <p>
+          Build me a website with Brim.js, the web framework where every site is editable. It is built on Astro. The docs
+          are at {docs}.
+        </p>
+        <ol>
+          <li>
+            Run npm create brim@latest my-site, then cd my-site and npm install. Read AGENTS.md and README.md before you
+            write anything.
+          </li>
+          <li>
+            Build the pages I describe below in src/pages and src/components. Every visible text, image, link and button
+            is a Brim component (Text, RichText, Image, Link, Button) with a stable, unique nodeId.
+          </li>
+          <li>
+            Design freely: any layout, CSS, animation, island or npm package. Theme colors go in the --brim-theme-*
+            variables.
+          </li>
+          <li>
+            Put repeatable content (projects, articles, team) in src/content-types, pages I will add later in
+            src/page-templates, forms in src/forms.ts and contact details in src/site-settings.ts.
+          </li>
+          <li>Put the starting items in seed/ and add them with npx brim seed while npm run dev is running.</li>
+          <li>
+            Run npx brim check, create my login with npx brim user add, then look at the site and at the editor
+            (/admin/edit) on desktop and on mobile.
+          </li>
+          <li>
+            When I say it is ready, put it online with Brimsites (brimsites.com), or on my own server with npm run build
+            and npm start. Then save the live site's MCP (/admin/mcp), so you can change its content later.
+          </li>
+        </ol>
+        <p>My site: [describe it here: what it is, who it is for, the pages and the look you want]</p>
+      </RichText>
+      <button type="button" class="qs__copy qs__copy--float" data-copy aria-label="Copy the prompt">
+        <span class="qs__copy-label">Copy prompt</span>
+      </button>
+    </div>
+    <Text nodeId={`${id}-agent-note`} class="qs__note">
+      Works with Claude Code, Codex, Cursor and any agent that can run commands. Every Brim site also serves its own MCP
+      for content edits later.
+    </Text>
+  </div>
+</div>
+
+<script>
+  /** What the page shows, as text; a list keeps its numbers, which innerText leaves out. */
+  const plain = (source: HTMLElement) => {
+    const blocks = [...source.querySelectorAll<HTMLElement>("p, li")];
+    if (blocks.length === 0) return source.innerText.trim();
+    let text = "";
+    let before: Element | undefined;
+    for (const block of blocks) {
+      const list = block.parentElement?.closest("ol");
+      const number = block.matches("ol > li") ? `${[...block.parentElement!.children].indexOf(block) + 1}. ` : "";
+      const apart = !before ? "" : before.matches("li") && list ? "\n" : "\n\n";
+      text += apart + number + block.innerText.trim();
+      before = block;
+    }
+    return text;
+  };
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-quickstart]")) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const select = (tab: HTMLButtonElement) => {
+      for (const other of tabs) {
+        const selected = other === tab;
+        other.setAttribute("aria-selected", String(selected));
+        other.tabIndex = selected ? 0 : -1;
+        const panel = root.querySelector<HTMLElement>(`#${other.getAttribute("aria-controls")}`);
+        if (panel) panel.hidden = !selected;
+      }
+    };
+    for (const tab of tabs) {
+      tab.addEventListener("click", () => select(tab));
+      tab.addEventListener("keydown", (event) => {
+        if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+        const next = tabs[(tabs.indexOf(tab) + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+        next.focus();
+        select(next);
+      });
+    }
+    for (const button of root.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+      button.addEventListener("click", async () => {
+        const source = button.closest('[role="tabpanel"]')?.querySelector<HTMLElement>("[data-copy-source]");
+        if (!source) return;
+        const label = button.querySelector(".qs__copy-label");
+        const before = label?.textContent;
+        try {
+          await navigator.clipboard.writeText(plain(source));
+          if (label) label.textContent = "Copied";
+        } catch {
+          if (label) label.textContent = "Press ⌘C";
+          getSelection()?.selectAllChildren(source);
+        }
+        button.dataset.done = "";
+        setTimeout(() => {
+          if (label && before) label.textContent = before;
+          delete button.dataset.done;
+        }, 1800);
+      });
+    }
+  }
+</script>
+
+<style>
+  .qs {
+    width: 100%;
+    /* In a grid, the command line's own width would otherwise widen the column past a phone's screen; the
+       command scrolls instead. */
+    min-width: 0;
+    max-width: 44rem;
+    text-align: left;
+  }
+
+  .qs__tabs {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    background: var(--paper-2);
+  }
+
+  .qs__tabs button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.95rem;
+    border: 0;
+    border-radius: 0.4rem;
+    background: transparent;
+    color: var(--ink-2);
+    font: 500 0.875rem var(--font);
+    cursor: pointer;
+  }
+
+  .qs__tabs button[aria-selected="true"] {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  .qs__dot {
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.5;
+  }
+
+  .qs__tabs button[aria-selected="true"] .qs__dot {
+    background: var(--accent);
+    opacity: 1;
+  }
+
+  .qs__command,
+  .qs__prompt-box {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    background: var(--paper-2);
+  }
+
+  .qs__command {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.55rem 0.55rem 0.55rem 1.2rem;
+  }
+
+  .qs__prompt {
+    font-family: var(--mono);
+    color: var(--accent-text);
+  }
+
+  .qs__command code {
+    flex: 1;
+    overflow-x: auto;
+    scrollbar-width: none;
+    font-size: clamp(0.8rem, 2.2vw, 1.05rem);
+    white-space: nowrap;
+  }
+
+  .qs__copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.65rem 1rem;
+    border: 0;
+    border-radius: 0.4rem;
+    background: var(--ink);
+    color: var(--paper);
+    font: 500 0.85rem var(--font);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.2s ease;
+  }
+
+  .qs__copy[data-done] {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .qs__copy--float {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+  }
+
+  .qs__prompt-box {
+    max-height: 17rem;
+    overflow: auto;
+    padding: 1.1rem 1.25rem;
+  }
+
+  .qs :global(.qs__agent) {
+    padding-right: 7.5rem;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+
+  .qs :global(.qs__agent ol) {
+    margin: 0 0 1em;
+    padding-left: 1.3rem;
+  }
+
+  .qs :global(.qs__agent p:last-child) {
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  .qs :global(.qs__note) {
+    margin: 0.85rem 0 0;
+    font-size: 0.875rem;
+    color: var(--ink-2);
+  }
+
+  .qs :global(.qs__note code) {
+    font-size: 0.82rem;
+    color: var(--ink);
+  }
+
+  @media (max-width: 560px) {
+    .qs :global(.qs__agent) {
+      padding-right: 0;
+      padding-top: 2.6rem;
+    }
+  }
+</style>

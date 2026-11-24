@@ -1,0 +1,1616 @@
+---
+import { Text } from "brimjs/components";
+import Icon from "./EditorIcon.astro";
+
+/**
+ * Three sites that share nothing in their design, edited one after the other in the same editor. Scrolling brings the
+ * editor in around the first one, its sidebar from the right, and goes on to type, swap and save, with the section
+ * held in place until it is done; the others are then edited by themselves. The sites are drawn in CSS and keep their own animations while they are edited. It plays
+ * only on screen, can be paused, and stands still for reduced motion.
+ */
+const sites = [
+  { key: "label", name: "A record label" },
+  { key: "museum", name: "A museum" },
+  { key: "refuge", name: "A mountain refuge" },
+];
+---
+
+<section class="section wb" id="builder">
+  <div class="container">
+    <Text nodeId="builder-title" as="h2" class="wb__title">
+      Custom websites, editable like a website builder.
+    </Text>
+    <div class="wb__intro">
+      <Text nodeId="builder-lead" class="lead">
+        No templates and no blocks to fit into. Every site is designed from scratch in code, animations included, and its
+        owner still clicks, types and saves.
+      </Text>
+      <div class="wb__controls">
+        <div class="wb__tabs" role="group" aria-label="Show a site">
+          {sites.map((site, i) => (
+            <button type="button" data-go={i} aria-pressed={i === 0 ? "true" : "false"}>
+              {site.name}
+            </button>
+          ))}
+        </div>
+        <button type="button" class="wb__pause" data-pause hidden>Pause</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wb__track" data-track>
+  <div class="container wb__wide">
+    <div class="wb__editor" data-builder aria-hidden="true">
+      <div class="wb__bar">
+        <div class="wb__zone">
+          <span class="wb__pagename"><Icon name="page" size={24} /><b>Home</b><Icon name="down" size={16} /></span>
+          <span class="wb__btn wb__btn--outline wb__content"><Icon name="folder" />Content</span>
+          <span class="wb__divider"></span>
+          <span class="wb__public">Public<Icon name="down" size={14} /></span>
+          <span class="wb__state" data-state></span>
+        </div>
+        <div class="wb__devices">
+          <i data-device="desktop" class="is-on"><Icon name="desktop" /></i>
+          <i data-device="tablet"><Icon name="tablet" /></i>
+          <i data-device="mobile"><Icon name="mobile" /></i>
+        </div>
+        <div class="wb__zone wb__zone--end">
+          <span class="wb__icon" data-undo><Icon name="undo" /></span>
+          <span class="wb__icon wb__redo"><Icon name="redo" /></span>
+          <span class="wb__btn wb__btn--outline wb__discard" data-discard hidden>Discard</span>
+          <span class="wb__btn wb__save" data-save>Save</span>
+          <span class="wb__sep"></span>
+          <span class="wb__icon wb__far"><Icon name="eye" /></span>
+          <span class="wb__sep wb__far"></span>
+          <span class="wb__icon wb__far"><Icon name="settings" /></span>
+          <span class="wb__icon wb__far"><Icon name="more" /></span>
+        </div>
+      </div>
+
+      <div class="wb__body">
+        <div class="wb__canvas" data-canvas>
+          <div class="wb__page" data-page>
+            <div class="wb__site label is-on" data-site data-seo="sirenarecords.com|Sirena Records|Twelve songs, cut straight to lacquer.">
+              <div class="label__nav"><b>Sirena Records</b><span>Artists</span><span>Shop</span></div>
+              <p class="label__title" data-t="title" data-kind="Text" data-next="Side B is out now">Loud on purpose</p>
+              <div class="label__disc" data-t="image" data-kind="Image" data-alt-text="A record on the turntable"><i></i></div>
+              <div class="label__foot">
+                <p>Twelve songs, cut straight to lacquer.</p>
+                <span class="label__cta" data-t="button" data-kind="Button" data-next="Listen to all 12">Listen</span>
+              </div>
+              <div class="label__run"><p><span>New pressing</span><span>Limited to 300</span><span>New pressing</span><span>Limited to 300</span><span>New pressing</span><span>Limited to 300</span></p></div>
+            </div>
+
+            <div class="wb__site museum" data-site data-seo="formmuseum.org|Shapes that argue, until 28 February|Sixty works that never agreed to be in the same room.">
+              <div class="museum__art" data-t="image" data-kind="Image" data-alt-text="Cut paper shapes"><i></i><i></i><i></i><i></i></div>
+              <div class="museum__copy">
+                <p class="museum__when">Until 28 February</p>
+                <p class="museum__title" data-t="title" data-kind="Text" data-next="Open late every Friday">Shapes that argue</p>
+                <p class="museum__text">Sixty works that never agreed to be in the same room.</p>
+                <span class="museum__cta" data-t="button" data-kind="Button" data-next="Book for Friday">Book a visit</span>
+              </div>
+            </div>
+
+            <div class="wb__site refuge" data-site data-seo="refuge1950.com|Refuge 1950|Sleep above the clouds, from June to the first snow.">
+              <div class="refuge__sky" data-t="image" data-kind="Image" data-alt-text="The ridge at night"><i class="refuge__moon"></i></div>
+              <svg class="refuge__hills" viewBox="0 0 1200 420" preserveAspectRatio="none">
+                <path d="M0 260 L180 120 L330 230 L520 40 L720 240 L900 110 L1200 290 V420 H0Z" />
+                <path d="M0 330 L240 220 L430 320 L640 190 L860 330 L1010 250 L1200 350 V420 H0Z" />
+              </svg>
+              <p class="refuge__title" data-t="title" data-kind="Text" data-next="Open until the first snow">Sleep above the clouds</p>
+              <span class="refuge__cta" data-t="button" data-kind="Button" data-next="See free nights">Ask for a bed</span>
+            </div>
+            <canvas class="wb__wipe" data-wipe></canvas>
+          </div>
+        </div>
+
+        <div class="wb__panel">
+          <div class="wb__panel-head">
+            <p class="wb__panel-title" data-panel-title>Page Settings</p>
+            <span class="wb__icon" data-panel-close hidden><Icon name="close" size={20} /></span>
+          </div>
+          <div class="wb__panel-body">
+            <div data-panel="">
+              <p class="wb__set is-open"><span>Search results</span><Icon name="down" /></p>
+              <div class="wb__fields">
+                <div class="wb__google"><small data-seo-site>sirenarecords.com</small><b data-seo-title>Sirena Records</b><span data-seo-text>Twelve songs, cut straight to lacquer.</span></div>
+                <label>SEO title</label>
+                <p class="wb__input" data-seo-title>Sirena Records</p>
+                <label>SEO description</label>
+                <p class="wb__input wb__input--area" data-seo-text>Twelve songs, cut straight to lacquer.</p>
+              </div>
+              <p class="wb__set"><span>Shared links</span><Icon name="down" /></p>
+              <p class="wb__set"><span>Settings</span><Icon name="down" /></p>
+              <p class="wb__set"><span>Password</span><Icon name="down" /></p>
+            </div>
+
+            <div data-panel="Text" hidden>
+              <p class="wb__set is-open"><span>Default</span><Icon name="down" /></p>
+              <div class="wb__fields">
+                <label>Element</label>
+                <p class="wb__input wb__input--select">Heading 1<Icon name="down" size={16} /></p>
+                <label>Alignment</label>
+                <p class="wb__input wb__input--select">As the page sets it<Icon name="down" size={16} /></p>
+              </div>
+              <p class="wb__set"><span>Layout</span><Icon name="down" /></p>
+              <p class="wb__set"><span>Reset</span><Icon name="down" /></p>
+            </div>
+
+            <div data-panel="Image" hidden>
+              <p class="wb__set is-open"><span>Default</span><Icon name="down" /></p>
+              <div class="wb__fields">
+                <label>Image</label>
+                <small>Upload or select an image</small>
+                <div class="wb__image">
+                  <div class="wb__preview" data-preview></div>
+                  <p class="wb__uploading" data-uploading hidden>Uploading…</p>
+                  <p class="wb__actions"><span class="is-main" data-replace>Replace</span><span>Choose from site</span><span class="is-remove">Remove</span></p>
+                </div>
+                <label>Alt Text (SEO)</label>
+                <small>Important for SEO and accessibility. Helps search engines understand the image content and improves page ranking.</small>
+                <p class="wb__input" data-alt></p>
+                <p class="wb__check"><i></i>Caption</p>
+                <label>Link</label>
+                <p class="wb__url"><Icon name="link" size={16} /><em>https://example.com</em><span>Browse</span></p>
+                <p class="wb__check"><i></i>Open in new tab</p>
+              </div>
+              <p class="wb__set"><span>Crop</span><Icon name="down" /></p>
+              <p class="wb__set"><span>Reset</span><Icon name="down" /></p>
+            </div>
+
+            <div data-panel="Button" hidden>
+              <p class="wb__set is-open"><span>Default</span><Icon name="down" /></p>
+              <div class="wb__fields">
+                <label>Button Text</label>
+                <p class="wb__input" data-button-text></p>
+                <label>URL</label>
+                <p class="wb__url"><Icon name="link" size={16} /><em class="is-set">/contact</em><span>Browse</span></p>
+                <p class="wb__links"><span>Change</span><span>Open</span><span>Clear</span></p>
+                <p class="wb__check"><i></i>Open in new tab</p>
+              </div>
+              <p class="wb__set"><span>Style</span><Icon name="down" /></p>
+              <p class="wb__set"><span>Reset</span><Icon name="down" /></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wb__select" data-select hidden></div>
+      <div class="wb__tools" data-tools hidden>
+        <b data-select-label></b>
+        <span class="wb__tools-text" data-tools-text>
+          <em>Heading 1<Icon name="down" size={16} /></em>
+          <i></i>
+          <Icon name="bold" /><Icon name="italic" /><Icon name="underline" />
+          <i></i>
+          <Icon name="color" />
+          <i></i>
+          <Icon name="left" /><Icon name="center" /><Icon name="right" />
+          <i></i>
+          <Icon name="link" />
+        </span>
+      </div>
+      <svg class="wb__cursor" data-cursor viewBox="0 0 24 24"><path d="M5 2 L5 19 L9.6 15 L12.6 21.6 L15.6 20.2 L12.7 13.9 L18.8 13.6 Z" /></svg>
+    </div>
+  </div>
+  </div>
+</section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-builder]")) {
+    const section = root.closest<HTMLElement>("section")!;
+    const one = <T extends Element = HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
+    const all = (selector: string) => [...root.querySelectorAll<HTMLElement>(selector)];
+    const sites = all("[data-site]");
+    const page = one("[data-page]");
+    const cursor = one<SVGElement>("[data-cursor]");
+    const box = one("[data-select]");
+    const state = one("[data-state]");
+    const save = one("[data-save]");
+    const tools = one("[data-tools]");
+    const replace = one("[data-replace]");
+    const uploading = one("[data-uploading]");
+    const wipe = one<HTMLCanvasElement>("[data-wipe]");
+    const tabs = [...section.querySelectorAll<HTMLButtonElement>("[data-go]")];
+    const pause = section.querySelector<HTMLButtonElement>("[data-pause]")!;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const first = new Map(all("[data-next]").map((el) => [el, el.textContent!]));
+
+    let site = 0;
+    let run = 0; // a new run cancels the one before
+    let visible = false;
+    let paused = false;
+    let selected: HTMLElement | undefined;
+    let byItself = false; // past the part that scrolling plays
+    let picked = false; // a site was picked: the editor is in, wherever the page is
+
+    class Stopped extends Error {}
+    let wake: (() => void)[] = [];
+    const playing = () => visible && !paused && root.hasAttribute("data-open");
+    const resume = () => {
+      if (!playing()) return;
+      for (const go of wake) go();
+      wake = [];
+    };
+    const wait = async (ms: number, me: number) => {
+      await new Promise((done) => setTimeout(done, ms));
+      while (!playing() && me === run) await new Promise<void>((done) => wake.push(done));
+      if (me !== run) throw new Stopped();
+    };
+
+    const place = (el: Element, x = 0.5, y = 0.5) => {
+      const a = root.getBoundingClientRect();
+      const b = el.getBoundingClientRect();
+      cursor.style.transform = `translate(${b.left - a.left + b.width * x}px, ${b.top - a.top + b.height * y}px)`;
+    };
+    /** Around the element, kept inside the page as the editor's frame keeps it; its toolbar above. */
+    const outline = () => {
+      if (!selected) return;
+      const a = root.getBoundingClientRect();
+      const frame = page.getBoundingClientRect();
+      const b = selected.getBoundingClientRect();
+      const left = Math.max(b.left - 3, frame.left);
+      const top = Math.max(b.top - 3, frame.top);
+      const right = Math.min(b.right + 3, frame.right);
+      const bottom = Math.min(b.bottom + 3, frame.bottom);
+      Object.assign(box.style, { left: `${left - a.left}px`, top: `${top - a.top}px`, width: `${right - left}px`, height: `${bottom - top}px` });
+      const above = Math.max(frame.top + 6, top - 48);
+      tools.style.top = `${above - a.top}px`;
+      tools.style.left = `${Math.max(8, Math.min(left - a.left, frame.right - a.left - tools.offsetWidth - 8))}px`;
+    };
+    const select = (el?: HTMLElement) => {
+      selected = el;
+      box.hidden = tools.hidden = !el;
+      const kind = el?.dataset.kind ?? "";
+      one("[data-select-label]").textContent = kind;
+      one("[data-tools-text]").hidden = kind !== "Text";
+      one("[data-panel-title]").textContent = kind ? `${kind} Settings` : "Page Settings";
+      one("[data-panel-close]").hidden = !kind;
+      for (const panel of all("[data-panel]")) panel.hidden = panel.dataset.panel !== kind;
+      if (kind === "Button") one("[data-button-text]").textContent = el!.textContent;
+      if (kind === "Image") one("[data-alt]").textContent = el!.dataset.altText!;
+      outline();
+    };
+    const changed = (n: number) => {
+      state.textContent = n === 0 ? "" : `${n} unsaved ${n === 1 ? "change" : "changes"}`;
+      save.classList.toggle("is-on", n > 0);
+      one("[data-undo]").classList.toggle("is-on", n > 0);
+      one("[data-discard]").hidden = n === 0;
+    };
+    const device = (name: string) => {
+      page.dataset.device = name;
+      for (const el of all("[data-device]")) if (el.tagName === "I") el.classList.toggle("is-on", el.dataset.device === name);
+    };
+    const click = async (el: Element, me: number, x?: number, y?: number) => {
+      place(el, x, y);
+      await wait(720, me);
+      cursor.classList.add("is-down");
+      await wait(140, me);
+      cursor.classList.remove("is-down");
+    };
+    const type = async (el: HTMLElement, text: string, me: number) => {
+      for (let n = el.textContent!.length; n >= 0; n -= 2) {
+        el.textContent = el.textContent!.slice(0, n) || "​";
+        outline();
+        await wait(16, me);
+      }
+      for (let n = 1; n <= text.length; n++) {
+        el.textContent = text.slice(0, n);
+        if (el.dataset.kind === "Button") one("[data-button-text]").textContent = el.textContent;
+        outline();
+        await wait(34 + Math.random() * 36, me);
+      }
+    };
+
+    const setArt = (index: number, swapped: boolean) => {
+      sites[index].toggleAttribute("data-art", swapped);
+      root.toggleAttribute("data-swapped", swapped);
+      uploading.hidden = true;
+    };
+    const reset = (index: number) => {
+      for (const [el, text] of first) if (sites[index].contains(el)) el.textContent = text;
+      setArt(index, false);
+      const [host, title, text] = sites[index].dataset.seo!.split("|");
+      one("[data-seo-site]").textContent = host;
+      for (const el of all("[data-seo-title]")) el.textContent = title;
+      for (const el of all("[data-seo-text]")) el.textContent = text;
+      select();
+      changed(0);
+      device("desktop");
+    };
+    const show = (index: number) => {
+      site = index;
+      sites.forEach((el, i) => el.classList.toggle("is-on", i === index));
+      tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(i === index)));
+      root.dataset.theme = String(index);
+      reset(index);
+    };
+
+    /** The brand's pixels close over the page, the design changes under them, and they open again. */
+    const COLORS = ["#ff923a", "#ff6928", "#ff4629", "#ff2f3b"];
+    const pixels = async (swap: () => void, me: number) => {
+      const ctx = wipe.getContext("2d")!;
+      const w = (wipe.width = wipe.clientWidth);
+      const h = (wipe.height = wipe.clientHeight);
+      const size = Math.max(22, Math.round(w / 34));
+      const cells: { x: number; y: number; at: number; color: string }[] = [];
+      for (let y = 0; y * size < h; y++)
+        for (let x = 0; x * size < w; x++) {
+          const across = (x * size) / w;
+          const down = (y * size) / h;
+          cells.push({ x, y, at: across * 0.45 + (1 - down) * 0.2 + Math.random() * 0.35, color: COLORS[Math.min(3, Math.floor(down * 3 + Math.random() * 1.4))] });
+        }
+      const pass = (from: number, opening: boolean) =>
+        new Promise<void>((done) => {
+          const tick = (now: number) => {
+            const p = Math.min(1, (now - from) / 560);
+            ctx.clearRect(0, 0, w, h);
+            for (const cell of cells) {
+              if (opening ? cell.at < p : cell.at > p) continue;
+              ctx.fillStyle = cell.color;
+              ctx.fillRect(cell.x * size, cell.y * size, size - 1, size - 1);
+            }
+            if (p < 1 && me === run) requestAnimationFrame(tick);
+            else done();
+          };
+          requestAnimationFrame(tick);
+        });
+      await pass(performance.now(), false);
+      swap();
+      if (me === run) await pass(performance.now(), true);
+      ctx.clearRect(0, 0, w, h);
+      if (me !== run) throw new Stopped();
+    };
+
+    const edit = async (me: number) => {
+      const here = sites[site];
+      const target = (name: string) => here.querySelector<HTMLElement>(`[data-t="${name}"]`)!;
+      const title = target("title");
+      const button = target("button");
+      await wait(700, me);
+
+      await click(title, me, 0.6, 0.55);
+      select(title);
+      await wait(420, me);
+      await type(title, title.dataset.next!, me);
+      changed(1);
+      await wait(500, me);
+
+      await click(target("image"), me, site === 2 ? 0.72 : 0.5, site === 2 ? 0.2 : 0.5);
+      select(target("image"));
+      await wait(520, me);
+      if (replace.offsetParent) await click(replace, me);
+      uploading.hidden = false;
+      await wait(650, me);
+      setArt(site, true);
+      changed(2);
+      await wait(1000, me);
+
+      if (site === 1 && one(".wb__devices").offsetParent) {
+        await click(one('i[data-device="mobile"]'), me);
+        select();
+        device("mobile");
+        await wait(1500, me);
+        await click(one('i[data-device="desktop"]'), me);
+        device("desktop");
+        await wait(800, me);
+      }
+
+      await click(button, me);
+      select(button);
+      await wait(380, me);
+      const input = one("[data-button-text]");
+      if (input.offsetParent) await click(input, me, 0.3);
+      input.classList.add("is-focus");
+      await type(button, button.dataset.next!, me);
+      input.classList.remove("is-focus");
+      changed(3);
+      await wait(420, me);
+
+      await click(save, me);
+      select();
+      changed(0);
+      state.textContent = "All changes saved";
+      await wait(1700, me);
+    };
+
+    const start = async (index: number, wiped: boolean) => {
+      const me = ++run;
+      resume();
+      for (const go of wake) go();
+      wake = [];
+      cursor.classList.remove("is-down");
+      one("[data-button-text]").classList.remove("is-focus");
+      try {
+        if (wiped) await pixels(() => show(index), me);
+        else show(index);
+        if (still) return;
+        for (;;) {
+          await edit(me);
+          const next = (site + 1) % sites.length;
+          await pixels(() => show(next), me);
+        }
+      } catch (error) {
+        if (!(error instanceof Stopped)) throw error;
+      }
+    };
+
+    tabs.forEach((tab, i) =>
+      tab.addEventListener("click", () => {
+        if (paused) setPaused(false);
+        byItself = picked = true;
+        if (!still) dispatchEvent(new Event("resize"));
+        void start(i, !still);
+      }),
+    );
+    const setPaused = (value: boolean) => {
+      paused = value;
+      pause.textContent = paused ? "Play" : "Pause";
+      section.classList.toggle("is-paused", paused);
+      resume();
+    };
+    pause.addEventListener("click", () => setPaused(!paused));
+
+    new ResizeObserver(() => outline()).observe(page);
+    show(0);
+    if (still) {
+      section.classList.add("is-paused");
+      root.style.setProperty("--open", "1");
+      cursor.style.display = "none";
+      select(sites[0].querySelector<HTMLElement>('[data-t="title"]')!);
+    } else {
+      pause.hidden = false;
+      place(root, 0.75, 0.7);
+
+      // The first site is edited by scrolling, both ways: every moment is drawn from how far the page is. Once it is
+      // saved, or a site is picked, the rest plays by itself.
+      const track = section.querySelector<HTMLElement>("[data-track]")!;
+      const holder = root.parentElement!;
+      const title = sites[0].querySelector<HTMLElement>('[data-t="title"]')!;
+      const art = sites[0].querySelector<HTMLElement>('[data-t="image"]')!;
+      const from = first.get(title)!;
+      const to = title.dataset.next!;
+      const part = (p: number, start: number, end: number) => Math.max(0, Math.min(1, (p - start) / (end - start)));
+      let opened = -1;
+      let asked = false;
+
+      const setOpen = (value: number) => {
+        if (value === opened) return;
+        opened = value;
+        root.style.setProperty("--open", value.toFixed(4));
+        root.toggleAttribute("data-open", value > 0.97);
+        resume();
+      };
+
+      const scrub = (p: number) => {
+        // Words: the old ones go, the new ones come.
+        const gone = part(p, 0.32, 0.4);
+        const come = part(p, 0.4, 0.56);
+        const words = come > 0 ? to.slice(0, Math.max(1, Math.round(to.length * come))) : from.slice(0, Math.round(from.length * (1 - gone)));
+        if (title.textContent !== (words || "\u200b")) title.textContent = words || "\u200b";
+
+        const swapped = p >= 0.74;
+        setArt(0, swapped);
+        uploading.hidden = !(p >= 0.68 && !swapped);
+
+        const onTitle = p >= 0.29 && p < 0.61;
+        const onArt = p >= 0.61 && p < 0.8;
+        const want = onTitle ? title : onArt ? art : undefined;
+        if (want !== selected) select(want);
+        else outline();
+
+        if (p < 0.22) place(root, 0.75, 0.7);
+        else if (p < 0.57) place(title, 0.6, 0.55);
+        else if (p < 0.65) place(art, 0.4, 0.5);
+        else if (p < 0.78) place(replace.offsetParent ? replace : art);
+        else place(save);
+
+        const saved = p >= 0.86;
+        changed(saved ? 0 : swapped ? 2 : come > 0 || gone > 0.3 ? 1 : 0);
+        if (saved) state.textContent = "All changes saved";
+      };
+
+      const follow = () => {
+        asked = false;
+        const stuckAt = parseFloat(getComputedStyle(holder).top) || 0;
+        const room = track.offsetHeight - holder.offsetHeight;
+        const p = Math.max(0, Math.min(1, (stuckAt - track.getBoundingClientRect().top) / room));
+        const come = part(p, 0, 0.22);
+        setOpen(picked ? 1 : come * come * (3 - 2 * come));
+        if (byItself) return outline();
+        scrub(p);
+        if (p >= 0.93) {
+          byItself = true;
+          void start(1, true);
+        }
+      };
+      addEventListener("scroll", () => {
+        if (asked) return;
+        asked = true;
+        requestAnimationFrame(follow);
+      }, { passive: true });
+      addEventListener("resize", follow);
+      follow();
+      new IntersectionObserver(
+        ([entry]) => {
+          visible = entry.isIntersecting;
+          section.classList.toggle("is-off", !visible);
+          follow();
+          resume();
+        },
+        { threshold: 0.2 },
+      ).observe(root);
+    }
+  }
+</script>
+
+<style>
+  .wb {
+    padding-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  /* Held in place while the editor comes in. */
+  .wb__track::after {
+    content: "";
+    display: block;
+    height: 240vh;
+  }
+
+  .wb__wide {
+    --width: 94rem;
+    position: sticky;
+    top: 5rem;
+  }
+
+  .wb :global(.wb__title) {
+    max-width: 13ch;
+    margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+    font-size: clamp(2.6rem, 8.4vw, 8.2rem);
+    line-height: 0.95;
+  }
+
+  .wb__intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1.5rem 3rem;
+    align-items: end;
+    margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
+  }
+
+  .wb__intro :global(.lead) {
+    margin: 0;
+  }
+
+  .wb__controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    align-items: center;
+  }
+
+  .wb__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  .wb__controls button {
+    padding: 0.55rem 0.9rem;
+    border: 0;
+    border-radius: 0.35rem;
+    background: none;
+    color: var(--ink-2);
+    font: 500 0.975rem var(--font);
+    cursor: pointer;
+  }
+
+  .wb__controls button:hover {
+    color: var(--ink);
+  }
+
+  .wb__controls button[aria-pressed="true"] {
+    background: var(--brand-gold);
+    color: var(--ink);
+  }
+
+  .wb__controls .wb__pause {
+    min-width: 4.6rem;
+    border: 1px solid var(--line);
+    color: var(--ink);
+  }
+
+
+  /* The editor, as it is: paper, one blue for what is selected. */
+  .wb__editor {
+    --blue: #1d4ed8;
+    --e-line: #e4e4e7;
+    --e-text: #0a0a0a;
+    --e-muted: #71717a;
+    --e-surface: #f8f8f7;
+    --side: clamp(17rem, 24vw, 22rem);
+    --open: 0;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #f1f1f0;
+    font: 400 0.875rem/1.4 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--e-text);
+    box-shadow: 0 50px 90px -60px rgb(20 20 22 / 0.6);
+    user-select: none;
+  }
+
+  .wb__bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 1rem;
+    align-items: center;
+    height: calc(3.5rem * var(--open));
+    overflow: hidden;
+    padding: 0 1rem;
+    box-shadow: 0 1px var(--e-line);
+    background: var(--e-surface);
+  }
+
+  .wb__zone {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .wb__zone--end {
+    justify-content: flex-end;
+  }
+
+  .wb__pagename {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .wb__pagename b {
+    font-weight: 650;
+  }
+
+  .wb__btn {
+    display: inline-flex;
+    gap: 0.375rem;
+    align-items: center;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid transparent;
+    border-radius: 0.375rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .wb__btn--outline {
+    border-color: var(--e-line);
+    background: #fff;
+  }
+
+  .wb__divider {
+    align-self: stretch;
+    width: 1px;
+    margin: -0.5rem 0.25rem;
+    background: var(--e-line);
+  }
+
+  .wb__public {
+    display: inline-flex;
+    gap: 0.375rem;
+    align-items: center;
+    min-height: 2rem;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid var(--e-line);
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 650;
+  }
+
+  .wb__public::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: #34d399;
+  }
+
+  .wb__state {
+    overflow: hidden;
+    color: var(--e-muted);
+    font-size: 0.8125rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .wb__devices {
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 0.5rem;
+    background: #efefef;
+  }
+
+  .wb__devices i,
+  .wb__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    padding: 0.375rem;
+    border-radius: 0.375rem;
+  }
+
+  .wb__devices i.is-on {
+    background: rgb(30 30 30 / 0.14);
+  }
+
+  [data-undo]:not(.is-on),
+  .wb__redo {
+    opacity: 0.4;
+  }
+
+  .wb__save {
+    background: #1e1e1d;
+    color: #fff;
+    opacity: 0.4;
+    transition: opacity 0.2s ease;
+  }
+
+  .wb__save.is-on {
+    opacity: 1;
+  }
+
+  .wb__sep {
+    width: 1px;
+    height: 1.5rem;
+    background: var(--e-line);
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  .wb__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calc(var(--side) * var(--open));
+    overflow: hidden;
+  }
+
+  .wb__canvas {
+    padding: calc(clamp(0.6rem, 1.4vw, 1.25rem) * var(--open));
+    overflow: hidden;
+  }
+
+  .wb__page {
+    position: relative;
+    container-type: inline-size;
+    width: 100%;
+    height: calc(min(clamp(28rem, 54vw, 50rem), 100vh - 6.5rem) - 5.75rem * var(--open));
+    margin-inline: auto;
+    overflow: hidden;
+    transition: width 0.55s cubic-bezier(0.3, 0.8, 0.3, 1);
+  }
+
+  .wb__page[data-device="mobile"] {
+    width: min(23rem, 100%);
+  }
+
+  .wb__panel {
+    display: flex;
+    flex-direction: column;
+    width: var(--side);
+    height: calc(min(clamp(28rem, 54vw, 50rem), 100vh - 6.5rem) - 5.75rem * var(--open) + 2.2rem * var(--open));
+    overflow: hidden;
+    border-left: 1px solid var(--e-line);
+    background: #fff;
+  }
+
+  .wb__panel p {
+    margin: 0;
+  }
+
+  .wb__panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 4rem;
+    padding: 0.8rem 1rem 0.8rem 1.5rem;
+  }
+
+  .wb__panel-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .wb__panel-body {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0.25rem 1.5rem;
+  }
+
+  .wb__set {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--e-line);
+    color: var(--e-muted);
+  }
+
+  .wb__set span {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .wb__set.is-open {
+    border-bottom: 0;
+    color: var(--e-text);
+  }
+
+  .wb__set.is-open span {
+    padding: 0.15rem 0.375rem;
+    border-radius: 3px;
+    background: #1e1e1e;
+    color: #fff;
+  }
+
+  .wb__set.is-open :global(svg) {
+    rotate: 180deg;
+  }
+
+  .wb__set:last-child {
+    border-bottom: 0;
+  }
+
+  .wb__fields {
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid #b0b0b2;
+  }
+
+  .wb__fields label {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+
+  .wb__fields small {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--e-muted);
+    font-size: 0.75rem;
+  }
+
+  .wb__input {
+    min-height: 2.6rem;
+    margin-bottom: 1rem !important;
+    padding: 0.6rem 0.625rem;
+    border: 1px solid var(--e-line);
+    border-radius: 0.375rem;
+    background: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .wb__input.is-focus {
+    border-color: #a1a1aa;
+    box-shadow: 0 0 0 3px rgb(161 161 170 / 0.18);
+  }
+
+  .wb__input--area {
+    min-height: 4.2rem;
+    white-space: normal;
+  }
+
+  .wb__input--select {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .wb__input--select :global(svg) {
+    opacity: 0.5;
+  }
+
+  .wb__image {
+    position: relative;
+    margin-bottom: 1rem;
+  }
+
+  .wb__preview {
+    height: 7.5rem;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    background: var(--e-surface);
+  }
+
+  .wb__uploading {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: color-mix(in srgb, #fff 82%, transparent);
+    font-weight: 500;
+  }
+
+  .wb__actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  .wb__actions span {
+    flex: 1 1 auto;
+    padding: 6px 8px;
+    border: 1px solid var(--e-line);
+    border-radius: 0.375rem;
+    font-size: 0.8125rem;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .wb__actions .is-main {
+    border-color: #1e1e1d;
+    background: #1e1e1d;
+    color: #fff;
+  }
+
+  .wb__actions .is-remove {
+    color: #ef4444;
+  }
+
+  .wb__check {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin-bottom: 1rem !important;
+    font-weight: 500;
+  }
+
+  .wb__check i {
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid #8f8f96;
+    border-radius: 2.5px;
+  }
+
+  .wb__url {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 0.625rem !important;
+    padding: 4px 4px 4px 8px;
+    border: 1px dashed var(--e-line);
+    border-radius: 0.375rem;
+    color: var(--e-muted);
+  }
+
+  .wb__url em {
+    flex: 1;
+    font-size: 0.8125rem;
+    font-style: normal;
+  }
+
+  .wb__url em.is-set {
+    color: var(--e-text);
+  }
+
+  .wb__url span {
+    padding: 5px 10px;
+    border-radius: 0.25rem;
+    background: #1e1e1d;
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .wb__links {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 0.625rem !important;
+    color: var(--e-muted);
+    font-size: 0.75rem;
+    text-decoration: underline;
+  }
+
+  .wb__google {
+    display: grid;
+    margin-bottom: 1rem;
+    padding: 0.8rem 0.9rem;
+    border: 1px solid var(--e-line);
+    border-radius: 0.5rem;
+  }
+
+  .wb__google b {
+    color: #1a0dab;
+    font-size: 1.05rem;
+    font-weight: 400;
+  }
+
+  .wb__google span {
+    color: #4d5156;
+    font-size: 0.8125rem;
+  }
+
+  /* The picture as the panel previews it, before and after. */
+  [data-theme="0"] .wb__preview { background: radial-gradient(circle at 50% 50%, #d6ff3f 0 16%, #14113d 16.5% 46%, #ff6fb0 46.5%); }
+  [data-theme="0"][data-swapped] .wb__preview { background: radial-gradient(circle at 50% 50%, #ff6fb0 0 16%, #2a1cff 16.5% 46%, #ff6fb0 46.5%); }
+  [data-theme="1"] .wb__preview { background: radial-gradient(circle at 40% 45%, #f4c531 0 28%, transparent 28.5%), linear-gradient(100deg, transparent 52%, #e5402a 52.5% 76%, transparent 76.5%), #0b6b4f; }
+  [data-theme="1"][data-swapped] .wb__preview { background: radial-gradient(circle at 40% 45%, #fff 0 28%, transparent 28.5%), linear-gradient(100deg, transparent 52%, #161616 52.5% 76%, transparent 76.5%), #3457e8; }
+  [data-theme="2"] .wb__preview { background: radial-gradient(circle at 70% 30%, #ffeec7 0 11%, transparent 11.5%), linear-gradient(#0f3a30, #5a9a80); }
+  [data-theme="2"][data-swapped] .wb__preview { background: radial-gradient(circle at 70% 30%, #fff6e0 0 11%, transparent 11.5%), linear-gradient(#e98d5b, #f7dfb8); }
+
+  .wb__select {
+    position: absolute;
+    z-index: 3;
+    border: 2px solid var(--blue);
+    pointer-events: none;
+  }
+
+  .wb__tools {
+    position: absolute;
+    z-index: 4;
+    display: flex;
+    gap: 2px;
+    align-items: center;
+    padding: 4px;
+    border: 1px solid var(--e-line);
+    border-radius: 10px;
+    background: var(--e-surface);
+    box-shadow:
+      0 2px 8px rgb(0 0 0 / 0.12),
+      0 1px 3px rgb(0 0 0 / 0.12);
+    pointer-events: none;
+  }
+
+  .wb__tools b {
+    padding: 0 12px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 30px;
+  }
+
+  .wb__tools-text {
+    display: flex;
+    align-items: center;
+  }
+
+  .wb__tools-text > :global(svg) {
+    box-sizing: content-box;
+    padding: 6px;
+  }
+
+  .wb__tools-text em {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    padding: 0 8px 0 10px;
+    border-left: 1px solid #dedede;
+    font-style: normal;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .wb__tools-text i {
+    width: 1px;
+    height: 18px;
+    margin: 0 3px;
+    background: #dedede;
+  }
+
+  .wb__cursor {
+    opacity: var(--open);
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 5;
+    width: 1.7rem;
+    fill: #111;
+    stroke: #fff;
+    stroke-width: 1.6;
+    transition: transform 0.7s cubic-bezier(0.45, 0.05, 0.2, 1);
+    pointer-events: none;
+  }
+
+  .wb__cursor path {
+    transform-origin: 5px 2px;
+    transition: transform 0.12s ease;
+  }
+
+  .wb__cursor.is-down path {
+    transform: scale(0.78);
+  }
+
+  .wb__wipe {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* The three sites. Nothing below is shared between them. */
+  .wb__site {
+    position: absolute;
+    inset: 0;
+    display: none;
+    overflow: hidden;
+  }
+
+  .wb__site.is-on {
+    display: block;
+  }
+
+  .wb__site p {
+    margin: 0;
+  }
+
+  .label {
+    background: #ff6fb0;
+    color: #14113d;
+    font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  }
+
+  .label__nav {
+    display: flex;
+    gap: 1.5rem;
+    padding: 1.4rem 4cqw;
+    font-size: 1rem;
+  }
+
+  .label__nav b {
+    margin-right: auto;
+  }
+
+  .label__title {
+    position: absolute;
+    z-index: 1;
+    left: 4cqw;
+    top: 15%;
+    width: 60cqw;
+    font-size: 10.6cqw;
+    font-weight: 800;
+    line-height: 0.84;
+    letter-spacing: -0.05em;
+    mix-blend-mode: normal;
+  }
+
+  .label__disc {
+    position: absolute;
+    right: -4cqw;
+    top: 18%;
+    width: 46cqw;
+    aspect-ratio: 1;
+  }
+
+  .label__disc i {
+    --label: #d6ff3f;
+    --vinyl: #14113d;
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle, #ff6fb0 0 2.4%, var(--label) 2.6% 17%, transparent 17.2%),
+      conic-gradient(rgb(255 255 255 / 0) 0 8%, rgb(255 255 255 / 0.22) 14%, rgb(255 255 255 / 0) 20% 56%, rgb(255 255 255 / 0.18) 63%, rgb(255 255 255 / 0) 70%),
+      repeating-radial-gradient(circle, transparent 0 5px, rgb(128 128 160 / 0.28) 5px 6px),
+      var(--vinyl);
+    animation: spin 4.5s linear infinite;
+  }
+
+  .label[data-art] .label__disc i {
+    --label: #ff6fb0;
+    --vinyl: #2a1cff;
+  }
+
+  .label__foot {
+    position: absolute;
+    left: 4cqw;
+    bottom: 5.5rem;
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+    max-width: 40cqw;
+    font-size: max(1rem, 1.7cqw);
+  }
+
+  .label__cta {
+    padding: 0.8em 1.6em;
+    background: #14113d;
+    color: #d6ff3f;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .label__run {
+    position: absolute;
+    inset: auto 0 0;
+    overflow: hidden;
+    background: #d6ff3f;
+    color: #14113d;
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+
+  .label__run p {
+    display: flex;
+    width: max-content;
+    padding: 0.8rem 0;
+    animation: run 14s linear infinite;
+  }
+
+  .label__run span {
+    padding: 0 2.5rem;
+  }
+
+  .museum {
+    background: #f6cfd6;
+    color: #161616;
+    font-family: Helvetica, Arial, sans-serif;
+  }
+
+  .museum.is-on {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+  }
+
+  .museum__art {
+    position: relative;
+    overflow: hidden;
+    background: #0b6b4f;
+    transition: background-color 0.4s ease;
+  }
+
+  .museum__art i {
+    position: absolute;
+    transition: background-color 0.4s ease;
+  }
+
+  .museum__art i:nth-child(1) {
+    width: 62%;
+    aspect-ratio: 1;
+    left: -8%;
+    top: 8%;
+    border-radius: 50%;
+    background: #f4c531;
+    animation: drift 7s ease-in-out infinite alternate;
+  }
+
+  .museum__art i:nth-child(2) {
+    width: 46%;
+    height: 72%;
+    right: 8%;
+    bottom: -10%;
+    background: #e5402a;
+    animation: lean 8s ease-in-out infinite alternate;
+  }
+
+  .museum__art i:nth-child(3) {
+    width: 34%;
+    aspect-ratio: 2 / 1;
+    right: 14%;
+    top: 12%;
+    border-radius: 999px 999px 0 0;
+    background: #f6cfd6;
+    animation: spin 18s linear infinite;
+  }
+
+  .museum__art i:nth-child(4) {
+    width: 22%;
+    aspect-ratio: 1;
+    left: 34%;
+    bottom: 12%;
+    background: #161616;
+    animation: lean 5s ease-in-out infinite alternate-reverse;
+  }
+
+  .museum[data-art] .museum__art {
+    background: #3457e8;
+  }
+
+  .museum[data-art] .museum__art i:nth-child(1) {
+    background: #fff;
+  }
+
+  .museum[data-art] .museum__art i:nth-child(2) {
+    background: #161616;
+  }
+
+  .museum[data-art] .museum__art i:nth-child(4) {
+    background: #e5402a;
+  }
+
+  .museum__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 4cqw;
+  }
+
+  .museum__when {
+    font-size: max(0.95rem, 1.5cqw);
+  }
+
+  .museum__title {
+    font-size: 6.6cqw;
+    font-weight: 700;
+    line-height: 0.96;
+    letter-spacing: -0.045em;
+  }
+
+  .museum__text {
+    max-width: 22em;
+    font-size: max(1rem, 1.7cqw);
+    line-height: 1.35;
+  }
+
+  .museum__cta {
+    padding-bottom: 0.15em;
+    border-bottom: 3px solid currentColor;
+    font-size: max(1.05rem, 1.9cqw);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .refuge {
+    color: #fff6e6;
+    font-family: "Iowan Old Style", Palatino, Georgia, serif;
+    text-align: center;
+  }
+
+  .refuge__sky {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#0f3a30, #5a9a80 75%);
+  }
+
+  .refuge[data-art] .refuge__sky {
+    background: linear-gradient(#e98d5b, #f7dfb8 75%);
+  }
+
+  .refuge[data-art] {
+    color: #1d2a2f;
+  }
+
+  .refuge__moon {
+    position: absolute;
+    right: 9%;
+    top: 8%;
+    width: 11cqw;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #ffeec7;
+    animation: rise 9s ease-in-out infinite alternate;
+  }
+
+  .refuge__hills {
+    position: absolute;
+    inset: auto 0 0;
+    width: 100%;
+    height: 58%;
+  }
+
+  .refuge__hills path:nth-child(1) {
+    fill: #1d5a49;
+    animation: breathe 8s ease-in-out infinite alternate;
+  }
+
+  .refuge__hills path:nth-child(2) {
+    fill: #0a2a22;
+  }
+
+  .refuge[data-art] .refuge__hills path:nth-child(1) {
+    fill: #b5694b;
+  }
+
+  .refuge[data-art] .refuge__hills path:nth-child(2) {
+    fill: #4d2c25;
+  }
+
+  .refuge__title {
+    position: absolute;
+    left: 50%;
+    top: 22%;
+    width: max-content;
+    max-width: 88cqw;
+    translate: -50% 0;
+    font-size: 8.2cqw;
+    font-style: italic;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .refuge__cta {
+    position: absolute;
+    left: 50%;
+    bottom: 12%;
+    padding: 0.7em 1.6em;
+    translate: -50% 0;
+    border: 1.5px solid #fff6e6;
+    border-radius: 999px;
+    color: #fff6e6;
+    font-size: max(1.05rem, 1.9cqw);
+    white-space: nowrap;
+  }
+
+  @keyframes spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+
+  @keyframes run {
+    to {
+      translate: -33.333% 0;
+    }
+  }
+
+  @keyframes drift {
+    to {
+      translate: 38% 30%;
+    }
+  }
+
+  @keyframes lean {
+    from {
+      rotate: -7deg;
+    }
+    to {
+      rotate: 12deg;
+    }
+  }
+
+  @keyframes rise {
+    to {
+      translate: -4cqw -4cqw;
+    }
+  }
+
+  @keyframes breathe {
+    to {
+      translate: 0 14px;
+    }
+  }
+
+  .wb.is-paused .wb__site :global(*),
+  .wb.is-off .wb__site :global(*) {
+    animation-play-state: paused;
+  }
+
+  @container (max-width: 560px) {
+    .label__title {
+      width: 90cqw;
+      font-size: 16cqw;
+      top: 3.6rem;
+    }
+
+    .label__disc {
+      top: 34%;
+      right: -24cqw;
+      width: 84cqw;
+    }
+
+    .label__foot p {
+      display: none;
+    }
+
+    .label__foot {
+      bottom: 4.25rem;
+      max-width: 46cqw;
+      gap: 0.6rem;
+      font-size: 0.9rem;
+    }
+
+    .museum.is-on {
+      grid-template-columns: 1fr;
+      grid-template-rows: 1fr auto;
+    }
+
+    .museum__copy {
+      gap: 0.9rem;
+      padding: 1.5rem;
+    }
+
+    .museum__title {
+      font-size: 13cqw;
+    }
+
+    .refuge__title {
+      width: 88cqw;
+      font-size: 15cqw;
+    }
+
+    .refuge__moon {
+      top: 6%;
+      width: 18cqw;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wb__track::after {
+      display: none;
+    }
+
+    .wb__site :global(*),
+    .wb__site {
+      animation: none;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .wb__intro {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .wb__body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* On a phone the sidebar comes in under the page. */
+    .wb__panel {
+      width: 100%;
+      height: calc(14.5rem * var(--open));
+      overflow: hidden;
+      border: 0;
+      box-shadow: 0 -1px #e0e0dd;
+      translate: calc(100% * (1 - var(--open))) 0;
+    }
+
+    .wb__panel-head {
+      min-height: 3rem;
+      padding-block: 0.4rem;
+    }
+
+    .wb__preview {
+      height: 3.5rem;
+    }
+
+    .wb__fields small {
+      display: none;
+    }
+
+    .wb__google small {
+      display: block;
+    }
+
+    .wb__page {
+      height: calc(min(34rem, 100vh - 6.5rem) - 17.5rem * var(--open));
+    }
+  }
+
+  @media (max-width: 1100px) {
+    .wb__far {
+      display: none;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .wb__public,
+    .wb__divider,
+    .wb__content,
+    .wb__devices,
+    .wb__redo,
+    .wb__discard,
+    .wb__sep,
+    .wb__tools-text > :global(svg:nth-of-type(n + 5)),
+    .wb__tools-text > i:nth-of-type(n + 3) {
+      display: none;
+    }
+
+    .wb__bar {
+      grid-template-columns: minmax(0, 1fr) auto;
+      padding-inline: 0.75rem;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .wb__controls button {
+      padding-inline: 0.65rem;
+      font-size: 0.9rem;
+    }
+  }
+</style>

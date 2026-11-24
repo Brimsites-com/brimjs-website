@@ -1,0 +1,245 @@
+---
+import { Text } from "brimjs/components";
+
+/** Everything else, as an index: what it is, one line, the doc it is explained in. */
+const groups = [
+  {
+    title: "Content",
+    items: [
+      ["Page templates", "Owners add landing and service pages from templates you write.", "page-templates"],
+      ["Categories and tags", "Vocabularies the owner keeps, in an order they choose.", "vocabularies"],
+      ["Listings and search", "Filters, search and pages, all in the address and without script.", "listing-and-search"],
+      ["Languages", "Each language has its own pages, linked to their translations.", "languages"],
+      ["Starting content", "Seed files that only add, and never undo the owner's work.", "seed"],
+    ],
+  },
+  {
+    title: "Design",
+    items: [
+      ["Your CSS wins", "Brim's own styles are minimal, in their own cascade layer.", "components"],
+      ["Blocks", "Galleries, carousels, accordions, maps and more, inside your layout.", "blocks"],
+      ["Navigation", "Menus the owner reorders, or that build themselves from content.", "navigation"],
+      ["Islands and npm", "React, Vue or Svelte where you need it. It is an Astro project.", "project-structure"],
+      ["Brand colors", "Yours come first in every color picker.", "site-settings"],
+    ],
+  },
+  {
+    title: "Pictures and video",
+    items: [
+      ["Responsive images", "Uploads resized to WebP, with srcset written for you.", "media"],
+      ["Video uploads", "Sent to your video host from the editor, listed and deleted there.", "media"],
+      ["Sharp HLS", "Streams start at the quality that fits the player.", "media"],
+      ["Any storage", "Keep uploads on disk or with the storage and CDN you choose.", "media"],
+    ],
+  },
+  {
+    title: "Found and shared",
+    items: [
+      ["Search previews", "Titles, descriptions and share images per page.", "seo-and-pages"],
+      ["Structured data", "The site's name, other spellings and profiles, hreflang included.", "seo-and-pages"],
+      ["Redirects that keep up", "Move a page and its old address follows.", "seo-and-pages"],
+      ["Sitemap, robots and RSS", "Only what is public, with a feed per content type.", "seo-and-pages"],
+      ["Page passwords", "Opened once per device for 30 days, never indexed.", "seo-and-pages"],
+    ],
+  },
+  {
+    title: "People",
+    items: [
+      ["Site settings", "Phone, address and socials, changed once, shown everywhere.", "site-settings"],
+      ["One-time sign-in links", "Let someone in without passing a password around.", "users-and-tokens"],
+      ["Keyboard and screen readers", "The editor works without a mouse.", "editing"],
+      ["Clean paste", "Text from Word or Google Docs comes in without its styles.", "editing"],
+    ],
+  },
+  {
+    title: "Server",
+    items: [
+      ["Your own endpoints", "Next to the pages, with the site's database and sign-in.", "server-code"],
+      ["brim check", "Finds duplicate ids and contact details left in code.", "cli"],
+      ["Static copy", "Plain files for any host, without the editor or forms.", "deploy"],
+      ["Cache contracts", "Tells your CDN what changed and which queries matter.", "deploy"],
+      ["Remote database", "SQLite on disk, or libSQL somewhere else.", "deploy"],
+    ],
+  },
+];
+---
+
+<section class="section box" id="features">
+  <div class="container">
+    <Text nodeId="box-title" as="h2" class="box__title">
+      And the rest of a real site, already in.
+    </Text>
+    <div class="box__groups">
+      {groups.map((group) => (
+        <div class="box__group">
+          <h3>{group.title}</h3>
+          <ul>
+            {group.items.map(([name, text, doc]) => (
+              <li>
+                <a href={`/docs/${doc}`}>
+                  <b>{name}</b>
+                  <span>{text}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+
+    <div class="box__init">
+      <div>
+        <Text nodeId="box-init-title" as="h3">Already have an Astro site?</Text>
+        <Text nodeId="box-init-text" class="muted">
+          Brim.js goes in without changing how it looks. Then make it editable one element at a time, or ask your agent
+          to.
+        </Text>
+      </div>
+      <code><span>$</span> npx brimjs init</code>
+    </div>
+  </div>
+</section>
+
+<section class="section lean">
+  <div class="container lean__grid">
+    <div>
+      <p class="lean__zero">0 KB</p>
+      <Text nodeId="lean-zero" class="lead">
+        of JavaScript on a page until something on it needs some. Forms, carousels and streamed video bring their own.
+      </Text>
+    </div>
+    <dl class="lean__list">
+      {[
+        ["No editor in the pages", "Visitors download none of it. Changing anything needs a signed-in person or a token."],
+        ["Secrets kept as hashes", "Passwords with scrypt, sessions and tokens as SHA-256, in HttpOnly cookies."],
+        ["Forms that defend themselves", "Signed descriptions, single-use tokens, rate limits and work that grows under attack."],
+        ["One small server", "One Node process and one SQLite file. Copy the file and the uploads and you have a backup."],
+      ].map(([name, text], i) => (
+        <div>
+          <dt><Text nodeId={`lean-${i + 1}-title`} as="span">{name}</Text></dt>
+          <dd><Text nodeId={`lean-${i + 1}-text`} as="span">{text}</Text></dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .box {
+    background: var(--paper-2);
+  }
+
+  .box :global(.box__title) {
+    max-width: 14ch;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .box__groups {
+    columns: 3 20rem;
+    column-gap: clamp(2rem, 4vw, 4rem);
+  }
+
+  .box__group {
+    break-inside: avoid;
+    margin-bottom: 3rem;
+  }
+
+  .box__group h3 {
+    margin-bottom: 0.9rem;
+  }
+
+  .box__group ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .box__group a {
+    display: block;
+    padding: 0.6rem 0;
+    text-decoration: none;
+  }
+
+  .box__group b {
+    display: block;
+    font-weight: 600;
+  }
+
+  .box__group span {
+    color: var(--ink-2);
+  }
+
+  .box__group a:hover b {
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .box__init {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1.5rem 3rem;
+    align-items: center;
+    padding: clamp(1.5rem, 3vw, 2.5rem);
+    border-radius: var(--radius);
+    background: #fff;
+  }
+
+  .box__init :global(h3) {
+    margin-bottom: 0.4rem;
+  }
+
+  .box__init :global(p) {
+    max-width: 36rem;
+    margin: 0;
+  }
+
+  .box__init code {
+    font-size: clamp(1.1rem, 2.4vw, 1.6rem);
+    white-space: nowrap;
+  }
+
+  .box__init code span {
+    color: var(--accent-text);
+  }
+
+  .lean__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 7vw, 7rem);
+    align-items: center;
+  }
+
+  .lean__zero {
+    margin: 0 0 1rem;
+    font-family: var(--display);
+    font-size: clamp(5.5rem, 15vw, 14rem);
+    font-weight: 500;
+    line-height: 0.82;
+    letter-spacing: -0.06em;
+    white-space: nowrap;
+  }
+
+  .lean__list {
+    display: grid;
+    gap: 1.5rem;
+    margin: 0;
+  }
+
+  .lean__list dt {
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+
+  .lean__list dd {
+    margin: 0.15rem 0 0;
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 760px) {
+    .box__init,
+    .lean__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

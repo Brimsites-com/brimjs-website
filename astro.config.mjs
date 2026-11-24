@@ -1,0 +1,35 @@
+import { defineConfig } from "astro/config";
+import brim from "brimjs";
+
+export default defineConfig({
+  // The public address of the site: canonical tags and the sitemap use it. Change it when the domain is final.
+  site: process.env.SITE_URL ?? "https://brimjs.com",
+  devToolbar: { enabled: false },
+  // Hosting moved to brimsites.com; release notes became one page read from CHANGELOG.md on GitHub.
+  redirects: {
+    "/deploy": "https://brimsites.com",
+    "/changelog/[slug]": "/changelog",
+  },
+  // Content types are declared in src/content-types/index.ts, page templates in src/page-templates/index.ts.
+  integrations: [
+    brim({
+      identity: {
+        name: "Brim.js",
+        description:
+          "The web framework where every site is editable: AI writes the code, the owner edits every word and picture.",
+        themeColor: "#ff6928",
+        favicon: "/favicon.svg",
+      },
+      // The pixel B's gradient and the site's paper and ink, offered first in the editor's color pickers.
+      brandColors: {
+        Gold: "#ff923a",
+        Orange: "#ff6928",
+        Vermilion: "#ff4629",
+        Red: "#ff2f3b",
+        Accent: "#ff6928",
+        Ink: "#141416",
+        Paper: "#ffffff",
+      },
+    }),
+  ],
+});

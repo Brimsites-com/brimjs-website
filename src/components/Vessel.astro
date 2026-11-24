@@ -1,0 +1,225 @@
+---
+/**
+ * BRIM as four glasses of pixels, filled to the brim with the pixel B's colours. The B keeps the logo's shape: the
+ * corner it misses is the loose gold square, which jumps out when the glasses are full. Moving over it makes waves,
+ * a click splashes. Decoration only: it never runs off screen, and stands still for reduced motion.
+ */
+---
+
+<div class="vessel" data-vessel aria-hidden="true"><canvas></canvas></div>
+
+<script>
+  const GLYPHS = [
+    ["####...", "##..##.", "######.", "##...##", "#######"],
+    ["######.", "##..##.", "#####..", "##..##.", "##..##."],
+    ["##", "##", "##", "##", "##"],
+    ["##....##", "###..###", "########", "##.##.##", "##....##"],
+  ];
+  const SUB = 4; // pixels in a column of a letter
+  const ROW = 6; // pixels in a row of a letter
+  const TOP = 10; // pixels of air above the letters
+  const COLORS = ["#ff923a", "#ff6928", "#ff4629", "#ff2f3b"];
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((n) => (n + 0.5) / 16);
+
+  const columns = GLYPHS.reduce((sum, glyph) => sum + glyph[0].length + 1, -1);
+  const W = columns * SUB;
+  const LETTERS = GLYPHS[0].length * ROW;
+  const H = TOP + LETTERS;
+
+  const mask = new Uint8Array(W * H);
+  let offset = 0;
+  for (const glyph of GLYPHS) {
+    glyph.forEach((line, r) => {
+      [...line].forEach((cell, c) => {
+        if (cell !== "#") return;
+        for (let y = 0; y < ROW; y++)
+          for (let x = 0; x < SUB; x++) mask[(TOP + r * ROW + y) * W + (offset + c) * SUB + x] = 1;
+      });
+    });
+    offset += glyph[0].length + 1;
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-vessel]")) {
+    const canvas = root.querySelector("canvas")!;
+    const ctx = canvas.getContext("2d")!;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const wave = new Float32Array(W);
+    const speed = new Float32Array(W);
+    const drops: { x: number; y: number; vx: number; vy: number; color: string }[] = [];
+    const bubbles = Array.from({ length: 26 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: 2 + Math.random() * 4 }));
+    let cell = 8;
+    let level = still ? 1 : 0;
+    let square = still ? 1 : 0;
+    let started = 0;
+    let last = 0;
+    let visible = false;
+    let frame = 0;
+
+    const resize = () => {
+      const ratio = Math.min(devicePixelRatio || 1, 2);
+      cell = (root.clientWidth * ratio) / W;
+      canvas.width = Math.round(W * cell);
+      canvas.height = Math.round(H * cell);
+      draw(0);
+    };
+
+    const push = (x: number, force: number, width = 4) => {
+      for (let i = -width; i <= width; i++) {
+        const at = Math.round(x) + i;
+        if (at >= 0 && at < W) speed[at] += force * Math.exp(-(i * i) / (width * 1.2));
+      }
+    };
+
+    const splash = (x: number, n: number, power: number) => {
+      for (let i = 0; i < n; i++)
+        drops.push({
+          x: x + (Math.random() - 0.5) * 5,
+          y: TOP + 2,
+          vx: (Math.random() - 0.5) * 34,
+          vy: -(power * (0.55 + Math.random() * 0.6)),
+          color: COLORS[Math.floor(Math.random() * 3)],
+        });
+    };
+
+    const step = (dt: number, t: number) => {
+      const before = level;
+      level = Math.min(1, level + dt / 2.1);
+      const filling = level < 1;
+      if (filling) for (const x of [12, 40, 60, 84]) push(x + Math.sin(t * 9 + x) * 4, (Math.random() - 0.45) * 26, 3);
+      if (before < 1 && level >= 1) {
+        for (const x of [8, 38, 58, 84]) splash(x, 7, 48);
+        push(22, 120, 6);
+      }
+      if (!filling) {
+        square = Math.min(1, square + dt / 0.75);
+        // A slow swell, so the glasses are never quite still.
+        for (let x = 0; x < W; x++) speed[x] += Math.sin(x * 0.11 + t * 1.5) * 2.2 * dt * 4;
+      }
+      for (let pass = 0; pass < 2; pass++) {
+        for (let x = 0; x < W; x++) {
+          const l = wave[Math.max(0, x - 1)];
+          const r = wave[Math.min(W - 1, x + 1)];
+          speed[x] += ((l + r - 2 * wave[x]) * 260 - wave[x] * 9) * dt * 0.5;
+          speed[x] *= 1 - 1.5 * dt * 0.5;
+        }
+        for (let x = 0; x < W; x++) wave[x] = Math.max(-7, Math.min(7, wave[x] + speed[x] * dt * 0.5));
+      }
+      for (const b of bubbles) {
+        b.y -= b.v * dt;
+        if (b.y < TOP + 6) {
+          b.y = H;
+          b.x = Math.random() * W;
+        }
+      }
+      for (let i = drops.length - 1; i >= 0; i--) {
+        const d = drops[i];
+        d.vy += 120 * dt;
+        d.x += d.vx * dt;
+        d.y += d.vy * dt;
+        if (d.vy > 0 && d.y > TOP + 3) {
+          push(d.x, 9, 2);
+          drops.splice(i, 1);
+        }
+      }
+    };
+
+    const pixel = (x: number, y: number, color: string) => {
+      const gap = cell > 5 ? 1 : 0;
+      const px = Math.round(x * cell);
+      const py = Math.round(y * cell);
+      ctx.fillStyle = color;
+      ctx.fillRect(px, py, Math.round((x + 1) * cell) - px - gap, Math.round((y + 1) * cell) - py - gap);
+    };
+
+    const draw = (t: number) => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const eased = 1 - (1 - level) ** 2;
+      for (let x = 0; x < W; x++) {
+        const surface = H - eased * (LETTERS - 2) - wave[x];
+        for (let y = TOP; y < H; y++) {
+          if (!mask[y * W + x]) continue;
+          if (y < surface) {
+            pixel(x, y, "#ececf0");
+            continue;
+          }
+          if (y < surface + 1) {
+            pixel(x, y, "#ffc48c");
+            continue;
+          }
+          const depth = ((y - TOP) / LETTERS) * 0.86 + (x / W) * 0.3 + Math.sin(x * 0.07 + t * 0.6) * 0.04;
+          const tone = Math.max(0, Math.min(2.999, depth * 3.1 - 0.15));
+          const base = Math.floor(tone);
+          pixel(x, y, COLORS[tone - base > BAYER[(y % 4) * 4 + (x % 4)] ? base + 1 : base]);
+        }
+      }
+      for (const b of bubbles) {
+        const x = Math.round(b.x);
+        const y = Math.round(b.y);
+        if (y >= 0 && y < H && mask[y * W + x] && y > H - eased * LETTERS + 4) pixel(x, y, "#ffb777");
+      }
+      for (const d of drops) pixel(Math.round(d.x), Math.round(d.y), d.color);
+      if (square > 0) {
+        // The B's loose square: out of the missing corner with a small overshoot, then afloat.
+        const p = square;
+        const back = 1 + 2.4 * (p - 1) ** 3 + 1.4 * (p - 1) ** 2;
+        const y = TOP + 1 - back * 6 + (p === 1 && !still ? Math.sin(t * 1.4) * 0.45 : 0);
+        ctx.fillStyle = "#ff923a";
+        const size = 7.4 * cell;
+        ctx.fillRect(Math.round(18.6 * cell), Math.round(y * cell), Math.round(size), Math.round(size));
+      }
+    };
+
+    const loop = (now: number) => {
+      frame = 0;
+      if (!visible) return;
+      started ||= now;
+      const dt = Math.min(0.033, (now - (last || now)) / 1000);
+      last = now;
+      const t = (now - started) / 1000;
+      if (t > 0.25) step(dt, t);
+      draw(t);
+      frame = requestAnimationFrame(loop);
+    };
+
+    new ResizeObserver(resize).observe(root);
+    resize();
+    if (still) continue;
+
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      last = 0;
+      if (visible && !frame) frame = requestAnimationFrame(loop);
+    }).observe(root);
+
+    let previous: { x: number; y: number } | undefined;
+    const column = (event: PointerEvent) => ((event.clientX - root.getBoundingClientRect().left) / root.clientWidth) * W;
+    root.addEventListener("pointermove", (event) => {
+      const x = column(event);
+      if (previous) {
+        const force = Math.min(60, Math.hypot(event.clientX - previous.x, event.clientY - previous.y) * 1.5);
+        push(x, event.clientY > previous.y ? -force : force, 3);
+        if (force > 45 && Math.random() < 0.35 && drops.length < 80) splash(x, 2, 34);
+      }
+      previous = { x: event.clientX, y: event.clientY };
+    });
+    root.addEventListener("pointerdown", (event) => {
+      const x = column(event);
+      push(x, -150, 6);
+      splash(x, 16, 52);
+    });
+  }
+</script>
+
+<style>
+  .vessel {
+    width: 100%;
+    aspect-ratio: 104 / 40;
+    touch-action: pan-y;
+  }
+
+  .vessel canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
