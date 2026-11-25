@@ -1,10 +1,10 @@
 ---
 import { Code } from "astro:components";
-import { Link, Text } from "brimjs/components";
+import { Link, Text } from "@brimsites/brimjs/components";
 import { ember } from "../lib/ember.ts";
 
 /** A content type from its declaration to the owner's form to the published page. The form and page are drawings. */
-const code = `import { defineContentType } from "brimjs";
+const code = `import { defineContentType } from "@brimsites/brimjs";
 import ProjectPage from "../templates/ProjectPage.astro";
 
 export const project = defineContentType({

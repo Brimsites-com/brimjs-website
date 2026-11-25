@@ -1,5 +1,5 @@
 ---
-import { RichText, Text } from "brimjs/components";
+import { RichText, Text } from "@brimsites/brimjs/components";
 
 /**
  * Two ways to start: the create command, or a prompt for a coding agent. Both are Brim primitives, so the owner
@@ -37,7 +37,7 @@ const docs = new URL("/docs", Astro.site ?? "https://brimjs.com").href.replace("
       </span>
       <code data-copy-source>
         <Text nodeId={`${id}-command`} as="span">
-          npm create brim@latest my-site
+          npm create @brimsites/brim@latest my-site
         </Text>
       </code>
       <button type="button" class="qs__copy" data-copy aria-label="Copy the command">
@@ -58,7 +58,7 @@ const docs = new URL("/docs", Astro.site ?? "https://brimjs.com").href.replace("
         </p>
         <ol>
           <li>
-            Run npm create brim@latest my-site, then cd my-site and npm install. Read AGENTS.md and README.md before you
+            Run npm create @brimsites/brim@latest my-site, then cd my-site and npm install. Read AGENTS.md and README.md before you
             write anything.
           </li>
           <li>

@@ -1,5 +1,5 @@
 import { defineConfig } from "astro/config";
-import brim from "brimjs";
+import brim from "@brimsites/brimjs";
 
 export default defineConfig({
   // The public address of the site: canonical tags and the sitemap use it. Change it when the domain is final.

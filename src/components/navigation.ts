@@ -1,4 +1,4 @@
-import type { NavItem } from "brimjs";
+import type { NavItem } from "@brimsites/brimjs";
 
 export const SITE_NAME = "Brim.js";
 export const GITHUB = "https://github.com/Brimsites/brimjs";

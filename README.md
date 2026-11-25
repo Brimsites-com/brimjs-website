@@ -11,16 +11,7 @@ minutes (a conditional request: an unchanged main costs nothing) and downloads f
 
 ## Run it
 
-Needs Node 22.23 or newer (`.nvmrc` says 24) and pnpm. Brim.js is the private package `@brimsites/brimjs` on
-GitHub Packages, installed under its usual name (`"brimjs": "npm:@brimsites/brimjs@^0.1.64"`), so imports stay
-`from "brimjs"`. Once per computer, give pnpm a GitHub token that can read packages (a classic token with
-`read:packages`, or `gh auth token` after `gh auth refresh -s read:packages`) in your **own** `~/.npmrc`; pnpm
-ignores tokens in a project's `.npmrc`:
-
-```
-@brimsites:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=YOUR_TOKEN
-```
+Needs Node 22.23 or newer (`.nvmrc` says 24) and pnpm. Brim.js is the npm package `@brimsites/brimjs`.
 
 ```bash
 pnpm install
@@ -33,12 +24,12 @@ pnpm start       # runs it: pages, /admin and forms on PORT (default 4321)
 `pnpm build:static` writes plain files to `dist/` instead, for a static host: the content as it is then, without
 the editor, the MCP or forms.
 
-A new Brim.js version: `pnpm update brimjs` (within `^0.1`), or change the range in `package.json`. Brimsites
+A new Brim.js version: `pnpm update @brimsites/brimjs` (within `^1`), or change the range in `package.json`. Brimsites
 hosting installs the newest published version that fits the range, like pnpm, and only dependencies published more
 than a day before (pnpm `minimumReleaseAge` 1440): keep the lockfile on versions that old.
 
 To try unpublished Brim.js changes, point the dependency at a checkout for a while
-(`"brimjs": "file:../brimjs/packages/brim"`) and put it back before pushing.
+(`"@brimsites/brimjs": "file:../brimjs/packages/brim"`) and put it back before pushing.
 
 ## Docs and changelog from GitHub
 
