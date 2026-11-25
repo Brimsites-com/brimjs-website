@@ -3,7 +3,7 @@ import brim from "@brimsites/brimjs";
 
 export default defineConfig({
   // The public address of the site: canonical tags and the sitemap use it. Change it when the domain is final.
-  site: process.env.SITE_URL ?? "https://brimjs.com",
+  site: process.env.SITE_URL ?? "https://brimjs.org",
   devToolbar: { enabled: false },
   // Hosting moved to brimsites.com; release notes became one page read from CHANGELOG.md on GitHub.
   redirects: {

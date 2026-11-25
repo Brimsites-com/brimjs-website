@@ -1,6 +1,6 @@
 # brimjs-website
 
-The Brim.js website, brimjs.com (landing page, docs, changelog), built with Brim.js itself: every text, image, link
+The Brim.js website, brimjs.org (landing page, docs, changelog), built with Brim.js itself: every text, image, link
 and video of the landing page is a Brim component with a stable `nodeId`, so it is edited at `/admin/edit` like any
 Brim site. Hosting is not sold here: the site points to brimsites.com.
 

@@ -2,14 +2,15 @@
 import { Link, Text, Video } from "@brimsites/brimjs/components";
 
 /** The editor on a real client's site, and what makes it safe to hand over. */
-const may: [string, boolean, boolean, boolean][] = [
-  ["Write texts, change pictures, start items", true, true, true],
-  ["Publish, hide and delete", true, true, false],
-  ["Add, move and delete pages", true, true, false],
-  ["Read form messages", true, true, false],
-  ["Templates, redirects and passwords", true, false, false],
-  ["Site settings and form emails", true, false, false],
-  ["Add people and change roles", true, false, false],
+const may: [string, boolean, boolean][] = [
+  ["Write texts, change pictures, start items", true, true],
+  ["Publish, hide and delete", true, true],
+  ["Add, move and delete pages", true, true],
+  ["Read form messages", true, true],
+  ["Site settings", true, true],
+  ["Templates and redirects", true, false],
+  ["Form emails", true, false],
+  ["Add people and change roles", true, false],
 ];
 ---
 
@@ -61,7 +62,6 @@ const may: [string, boolean, boolean, boolean][] = [
             <th scope="col"><span class="sr-only">What</span></th>
             <th scope="col">Owner</th>
             <th scope="col">Editor</th>
-            <th scope="col">Writer</th>
           </tr>
         </thead>
         <tbody>

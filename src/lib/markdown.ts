@@ -75,7 +75,7 @@ export async function renderMarkdown(
       },
       link(this: { parser: { parseInline: (tokens: Tokens.Generic[]) => string } }, token: Tokens.Link) {
         const href = rewriteHref(token.href, from);
-        const external = /^https?:/.test(href) && !href.startsWith("https://brimjs.com");
+        const external = /^https?:/.test(href) && !href.startsWith("https://brimjs.org");
         const title = token.title ? ` title="${escape(token.title)}"` : "";
         const rel = external ? ' target="_blank" rel="noreferrer"' : "";
         return `<a href="${escape(href)}"${title}${rel}>${this.parser.parseInline(token.tokens)}</a>`;

@@ -10,7 +10,7 @@ interface Props {
 }
 
 const { id } = Astro.props;
-const docs = new URL("/docs", Astro.site ?? "https://brimjs.com").href.replace("https://", "");
+const docs = new URL("/docs", Astro.site ?? "https://brimjs.org").href.replace("https://", "");
 ---
 
 <div class="qs" data-quickstart>
