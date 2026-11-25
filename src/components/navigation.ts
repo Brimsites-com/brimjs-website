@@ -1,7 +1,7 @@
 import type { NavItem } from "@brimsites/brimjs";
 
 export const SITE_NAME = "Brim.js";
-export const GITHUB = "https://github.com/Brimsites/brimjs";
+export const GITHUB = "https://github.com/Brimsites-com/brimjs";
 /** Brimsites, the managed hosting for Brim.js sites, made by the same team. Hosting lives there, not here. */
 export const BRIMSITES = "https://brimsites.com";
 export const BRIMSITES_DASHBOARD = "https://dashboard.brimsites.com";

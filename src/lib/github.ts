@@ -7,10 +7,10 @@
  * limit. Files are read at that exact commit and kept in memory until `main` moves, so each file is downloaded
  * once per change. When GitHub fails, the last good copy is served.
  *
- * The repository is private, so the server needs a token that can read its contents: set BRIMJS_GITHUB_TOKEN
- * (a fine-grained token with read access to Brimsites/brimjs, Contents only) where the site runs.
+ * The repository is public, so no token is needed. BRIMJS_GITHUB_TOKEN, when set, is sent along for GitHub's higher
+ * rate limit (a fine-grained token, Contents read only).
  */
-export const REPO = "Brimsites/brimjs";
+export const REPO = "Brimsites-com/brimjs";
 export const BRANCH = "main";
 export const REPO_URL = `https://github.com/${REPO}`;
 const CHECK_MS = 5 * 60 * 1000;
@@ -39,10 +39,9 @@ async function listLocal(path: string): Promise<string[]> {
 
 function headers(accept: string, etag?: string): Record<string, string> {
   const token = process.env.BRIMJS_GITHUB_TOKEN ?? process.env.GITHUB_TOKEN;
-  if (!token) throw new GithubUnavailable("BRIMJS_GITHUB_TOKEN is not set");
   return {
     Accept: accept,
-    Authorization: `Bearer ${token}`,
+    ...(token && { Authorization: `Bearer ${token}` }),
     "User-Agent": "brimjs-website",
     "X-GitHub-Api-Version": "2022-11-28",
     ...(etag && { "If-None-Match": etag }),

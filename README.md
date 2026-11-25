@@ -33,9 +33,9 @@ To try unpublished Brim.js changes, point the dependency at a checkout for a whi
 
 ## Docs and changelog from GitHub
 
-The repository is private, so the server needs `BRIMJS_GITHUB_TOKEN`: a fine-grained GitHub token with read access to
-`Brimsites/brimjs`, permission Contents only. On Brimsites: `brimsites env set <site> BRIMJS_GITHUB_TOKEN <token>`.
-Without it (or if GitHub fails before anything was loaded) /docs and /changelog say they could not load.
+They come from the public repository `Brimsites-com/brimjs`, with no token. `BRIMJS_GITHUB_TOKEN` (a fine-grained
+token, Contents read only) is optional, for GitHub's higher rate limit. If GitHub fails before anything was loaded,
+/docs and /changelog say they could not load.
 
 - A doc is `docs/<slug>.md` in the Brim.js repository, shown at `/docs/<slug>`, with front matter `title`,
   `section` (Start, Build, Content, Run, Guides), `order` and `lead`, then GitHub Markdown from `##` down. Links to
