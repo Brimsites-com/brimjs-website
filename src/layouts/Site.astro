@@ -24,6 +24,10 @@ const { title, description } = Astro.props;
     />
     <!-- The favicon and theme color come from the identity in astro.config.mjs, written by Seo. -->
     <Seo title={title} description={description} />
+    <!-- Copies of the favicon for what doesn't read the SVG: Google wants a square picture of 48px or a multiple. -->
+    <link rel="icon" href="/favicon-96x96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
   </head>
   <body>
     <SiteHeader />
