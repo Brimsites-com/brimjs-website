@@ -1,6 +1,7 @@
 ---
 import { type Doc, groupDocs } from "../lib/docs.ts";
 import type { Heading } from "../lib/markdown.ts";
+import { FEEDBACK } from "../components/navigation.ts";
 import Site from "./Site.astro";
 
 /**
@@ -57,6 +58,10 @@ const next = index >= 0 && index < docs.length - 1 ? docs[index + 1] : undefined
         <p class="docs-source">
           <a href={sourceUrl} target="_blank" rel="noreferrer">
             Edit this page on GitHub
+          </a>
+          <span aria-hidden="true"> · </span>
+          <a href={FEEDBACK} target="_blank" rel="noreferrer">
+            Something unclear or missing? Tell us
           </a>
         </p>
       )}

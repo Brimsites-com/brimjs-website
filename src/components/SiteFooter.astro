@@ -2,7 +2,7 @@
 import type { FooterValue } from "@brimsites/brimjs";
 import { Footer, Text } from "@brimsites/brimjs/components";
 import Logo from "./Logo.astro";
-import { BRIMSITES, BRIMSITES_DASHBOARD, GITHUB, SITE_NAME } from "./navigation.ts";
+import { BRIMSITES, BRIMSITES_DASHBOARD, FEEDBACK, GITHUB, SITE_NAME } from "./navigation.ts";
 
 const groups = [
   {
@@ -10,8 +10,11 @@ const groups = [
     items: [
       { label: "Features", href: "/#features" },
       { label: "Quick start", href: "/#start" },
+      { label: "Blog", href: "/blog" },
       { label: "Changelog", href: "/changelog" },
       { label: "GitHub", href: GITHUB },
+      { label: "Feedback", href: FEEDBACK },
+      { label: "License FAQ", href: "/docs/license" },
     ],
   },
   {

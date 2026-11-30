@@ -1,0 +1,129 @@
+---
+import type { ItemPageProps } from "@brimsites/brimjs";
+import { Blocks, Image, Link, Text } from "@brimsites/brimjs/components";
+import "../styles/prose.css";
+import Site from "../layouts/Site.astro";
+import type { article as Article } from "./article.ts";
+
+// One article of the blog, at /blog/<address>. Its title, description, picture and body are the article's own; the
+// rest is this template, the same for every article.
+const { item: article } = Astro.props as ItemPageProps<typeof Article>;
+const { description, image, published, author } = article.data;
+const date = published ? new Date(published).toLocaleDateString("en", { dateStyle: "long" }) : undefined;
+---
+
+<Site title={article.title} description={description}>
+  <article class="post">
+    <div class="container post__inner">
+      <Link nodeId="post-back" href="/blog" class="post__back">← All articles</Link>
+      {
+        (date || author) && (
+          <p class="post__meta">
+            {date && <time datetime={published}>{date}</time>}
+            {author && (
+              <Text nodeId="post-author" item={article} field="author" as="span">
+                {author}
+              </Text>
+            )}
+          </p>
+        )
+      }
+      <Text nodeId="post-title" item={article} field="title" as="h1" class="post__title">
+        {article.title}
+      </Text>
+      <Text nodeId="post-description" item={article} field="description" class="lead post__lead">
+        {description}
+      </Text>
+      {
+        image && (
+          <div class="post__cover">
+            <Image
+              nodeId="post-image"
+              item={article}
+              field="image"
+              src={image.src}
+              alt={image.alt}
+              sizes="(max-width: 800px) 100vw, 46rem"
+            />
+          </div>
+        )
+      }
+      <Blocks nodeId="post-body" item={article} field="body" class="prose post__body" />
+    </div>
+  </article>
+</Site>
+
+<style>
+  .post {
+    padding: clamp(3rem, 7vw, 5.5rem) 0 6rem;
+  }
+
+  .post__inner {
+    max-width: 46rem;
+  }
+
+  .post :global(.post__back) {
+    display: inline-block;
+    margin-bottom: 2.25rem;
+    color: var(--ink-2);
+    font-size: 0.95rem;
+    text-decoration: none;
+  }
+
+  .post__meta {
+    margin: 0 0 0.9rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--accent-text);
+  }
+
+  .post__meta > * + *::before {
+    content: "·";
+    margin-inline: 0.5em;
+  }
+
+  .post :global(.post__title) {
+    margin-bottom: 1rem;
+    font-size: clamp(2.2rem, 4.8vw, 3.4rem);
+    letter-spacing: -0.025em;
+  }
+
+  .post :global(.post__lead) {
+    margin: 0 0 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--line);
+    max-width: none;
+  }
+
+  .post__cover {
+    margin-bottom: 2.5rem;
+  }
+
+  .post :global(.post__body) {
+    --brim-block-content: 46rem;
+    --brim-block-wide: 60rem;
+    --brim-block-gap: 1.5rem;
+  }
+
+  /* Code blocks look like the docs' code. */
+  .post :global(.brim-code) {
+    overflow: hidden;
+    border-radius: 0.6rem;
+    background: #15171a;
+  }
+
+  .post :global(.brim-code__name) {
+    padding: 0.55rem 1rem;
+    border-bottom: 1px solid #2a2d33;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: #a3a9b1;
+  }
+
+  .post :global(.brim-code pre) {
+    padding: 1rem 1.1rem;
+    background: transparent !important;
+    font-size: 0.84rem;
+    line-height: 1.65;
+  }
+</style>

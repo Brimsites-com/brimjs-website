@@ -21,6 +21,8 @@ export default defineConfig({
         favicon: "/favicon.svg",
       },
       // The pixel B's gradient and the site's paper and ink, offered first in the editor's color pickers.
+      // Code blocks in articles use the same theme as the docs' code.
+      code: { theme: "vesper" },
       brandColors: {
         Gold: "#ff923a",
         Orange: "#ff6928",
