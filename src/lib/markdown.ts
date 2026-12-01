@@ -1,5 +1,6 @@
 import { Marked, type Tokens } from "marked";
 import { createHighlighter, type Highlighter } from "shiki";
+import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 import { BRANCH, REPO_URL } from "./github.ts";
 
 /**
@@ -15,7 +16,10 @@ export interface Heading {
 
 const LANGS = ["bash", "shell", "ts", "js", "json", "astro", "html", "css", "yaml", "text", "diff", "tsx", "jsx"];
 let highlighter: Promise<Highlighter> | undefined;
-const getHighlighter = () => (highlighter ??= createHighlighter({ themes: ["vesper"], langs: LANGS }));
+// The JavaScript regex engine, not Oniguruma: Oniguruma's WebAssembly memory grew to about 100 MB while the docs were
+// drawn and never gave it back. The HTML is the same (checked on every code block of the docs and the changelog).
+const getHighlighter = () =>
+  (highlighter ??= createHighlighter({ themes: ["vesper"], langs: LANGS, engine: createJavaScriptRegexEngine() }));
 
 export function slugify(text: string): string {
   return text
