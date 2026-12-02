@@ -19,6 +19,8 @@ export default defineConfig({
           "The web framework where every site is editable: AI writes the code, the owner edits every word and picture.",
         themeColor: "#ff6928",
         favicon: "/favicon.svg",
+        // Shown when a page without its own picture is shared (Instagram, Facebook, X, Slack): 1200x630.
+        image: "/og.png",
       },
       // The pixel B's gradient and the site's paper and ink, offered first in the editor's color pickers.
       // Code blocks in articles use the same theme as the docs' code.
