@@ -72,9 +72,14 @@ const steps = [
 <style>
   .agents__grid {
     display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    gap: clamp(2.5rem, 7vw, 7rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 5vw, 5rem);
     align-items: center;
+  }
+
+  /* The words kept a little tighter than the site's other sections, so they stand as tall as the phone. */
+  .agents__text {
+    max-width: 36rem;
   }
 
   .agents__phone {
@@ -177,17 +182,19 @@ const steps = [
   }
 
   .agents__text :global(h2) {
-    margin: 0 0 1.25rem;
+    margin: 0 0 1rem;
+    font-size: clamp(2rem, 4vw, 3.4rem);
   }
 
   .agents__text :global(.lead) {
     margin: 0;
+    font-size: clamp(1.02rem, 1.3vw, 1.15rem);
   }
 
   .agents__steps {
     display: grid;
     gap: 0;
-    margin: clamp(2rem, 4vw, 3rem) 0 0;
+    margin: clamp(1.5rem, 3vw, 2rem) 0 0;
     padding: 0;
     list-style: none;
   }
@@ -195,8 +202,8 @@ const steps = [
   .agents__steps li {
     display: grid;
     grid-template-columns: 2.25rem minmax(0, 1fr);
-    gap: 1rem;
-    padding: 1.1rem 0;
+    gap: 0.9rem;
+    padding: 0.8rem 0;
     border-top: 1px solid var(--line);
   }
 
@@ -218,15 +225,16 @@ const steps = [
   }
 
   .agents__steps :global(h3) {
-    margin: 0.2rem 0 0.35rem;
-    font-size: 1.15rem;
+    margin: 0.25rem 0 0.25rem;
+    font-size: 1.05rem;
     line-height: 1.3;
   }
 
   .agents__steps :global(.agents__step-text) {
     margin: 0;
     color: var(--ink-2);
-    line-height: 1.55;
+    font-size: 0.93rem;
+    line-height: 1.5;
   }
 
   .agents__dev {
@@ -234,8 +242,8 @@ const steps = [
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0.5rem 1rem;
-    margin: 1.5rem 0 0;
-    padding-top: 1.25rem;
+    margin: 0.5rem 0 0;
+    padding-top: 1rem;
     border-top: 1px solid var(--line);
     color: var(--ink-2);
     font-size: 0.95rem;
