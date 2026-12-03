@@ -14,7 +14,7 @@ export default defineConfig({
   integrations: [
     brim({
       identity: {
-        name: "Brim.js",
+        name: "BrimJS",
         description:
           "The web framework where every site is editable: AI writes the code, the owner edits every word and picture.",
         themeColor: "#ff6928",
