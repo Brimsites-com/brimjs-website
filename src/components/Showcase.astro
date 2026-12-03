@@ -11,8 +11,8 @@ const sites = [
     image: "/images/showcase/codeso.webp",
     kind: "Tiles, natural stone and bathrooms",
     story:
-      "Codeso sells tiles, stone and bathroom fittings from European makers. Their WordPress site was hard to keep up to date, so the catalogue moved to Brim.js: products, collections and the year's trends are now content the team fills in from a form, in Romanian and English, while the design stays exactly as it was built.",
-    edits: ["Products", "Collections", "Trends", "Blog"],
+      "Codeso sells tiles, stone and bathroom fittings from European makers. Their WordPress site was hard to keep up to date, so the catalogue moved to Brim.js: more than 1,400 products, their collections and the year's trends are now content the team fills in from a form, in Romanian and English, while the design stays exactly as it was built.",
+    edits: ["1,400+ products", "Collections", "Trends", "Blog"],
   },
   {
     id: "cozy",
@@ -25,6 +25,22 @@ const sites = [
       "Mădălina Plugaru designs homes in Bucharest and Ilfov. Her site left WordPress for Brim.js, and now she adds each finished project with its photos, writes on her blog and changes any text right on the page herself. No developer to call, and nothing she can break.",
     edits: ["Projects", "Blog", "Texts and photos"],
   },
+];
+
+/** Why it worked for both, in three lines. */
+const why = [
+  [
+    "The design can't be broken",
+    "Owners change words, pictures and items. The layout, the fonts and the spacing stay in the code, out of reach.",
+  ],
+  [
+    "Exactly the site they wanted",
+    "No website builder deciding what is possible: the design is real code, made to look exactly as they asked.",
+  ],
+  [
+    "The developer decides what is editable",
+    "Each text, picture and content type is editable because the developer said so, and roles decide who can change what.",
+  ],
 ];
 ---
 
@@ -66,6 +82,15 @@ const sites = [
         </article>
       ))}
     </div>
+
+    <ul class="showcase__why">
+      {why.map(([title, text], i) => (
+        <li>
+          <Text nodeId={`showcase-why-${i + 1}-title`} as="h3">{title}</Text>
+          <Text nodeId={`showcase-why-${i + 1}-text`} class="muted">{text}</Text>
+        </li>
+      ))}
+    </ul>
 
     <div class="showcase__ask">
       <div>
@@ -213,6 +238,39 @@ const sites = [
     text-underline-offset: 0.25em;
   }
 
+  .showcase__why {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem clamp(1.5rem, 3vw, 2.5rem);
+    margin: clamp(3rem, 6vw, 4.5rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Each reason after the pixel B's gold square, as the site's section labels. */
+  .showcase__why :global(h3) {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0 0 0.5rem;
+    font-size: 1.15rem;
+    line-height: 1.3;
+  }
+
+  .showcase__why :global(h3)::before {
+    content: "";
+    flex: none;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 1px;
+    background: var(--brand-gold);
+  }
+
+  .showcase__why :global(p) {
+    margin: 0;
+    line-height: 1.55;
+  }
+
   /* The invitation: a white card inside the brand's gradient edge. */
   .showcase__ask {
     display: flex;
@@ -243,7 +301,8 @@ const sites = [
   }
 
   @media (max-width: 860px) {
-    .showcase__grid {
+    .showcase__grid,
+    .showcase__why {
       grid-template-columns: minmax(0, 1fr);
     }
 
