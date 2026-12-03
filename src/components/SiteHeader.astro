@@ -267,6 +267,7 @@ const isGithub = (href: string) => href.replace(/\/+$/, "") === GITHUB;
 
     .nav__links {
       flex-direction: column;
+      align-items: stretch;
       gap: 0.25rem;
     }
 
@@ -277,14 +278,13 @@ const isGithub = (href: string) => href.replace(/\/+$/, "") === GITHUB;
     }
 
     .nav__actions {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 1rem;
+      flex-wrap: wrap;
+      gap: 1rem 1.25rem;
       margin-left: 0;
     }
 
-    .nav__gh {
-      align-self: flex-start;
+    .nav__actions :global(.nav__cta) {
+      flex-basis: 100%;
     }
   }
 </style>
