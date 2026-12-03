@@ -2,28 +2,35 @@
 import { Code } from "astro:components";
 import { Text } from "@brimsites/brimjs/components";
 import { ember } from "../lib/ember.ts";
+import Logo from "./Logo.astro";
 
 /**
- * Brim.js in one picture: the code on one side, the page on the other, and what the owner saved between them. The
- * page is a drawing that can really be edited here; the code never changes. Nothing leaves the browser.
+ * Brim.js in one picture, drawn as the editor: the owner's site, where texts are written straight on the page and the
+ * picture opens its settings in a sidebar beside it, and under it the code (which never changes) next to what the owner
+ * saved. Everything can really be edited here; nothing leaves the browser.
  */
 const code = `---
 import { Text, Image, Link } from "@brimsites/brimjs/components";
 ---
 <section class="hero">
   <Text nodeId="hero-title" as="h1">
-    Towers that catch the last light
+    Flowers picked this morning
   </Text>
   <Text nodeId="hero-lead">
-    Forty floors on the harbour, open since spring.
+    Bouquets tied by hand on Linden Street.
   </Text>
-  <Link nodeId="hero-cta" href="/projects">
-    See the building
+  <Link nodeId="hero-cta" href="/shop">
+    Order a bouquet
   </Link>
-  <Image nodeId="hero-photo" src="/towers.jpg" alt="" />
+  <Image nodeId="hero-photo" src="/bouquet.webp" alt="Hands tying a bouquet" />
 </section>`;
 
-const pictures = ["/images/examples/project.jpg", "/images/examples/house.jpg", "/images/examples/flat.jpg"];
+const pictures = [
+  { src: "/images/play/bouquet.webp", alt: "Hands tying a bouquet" },
+  { src: "/images/play/shop.webp", alt: "The shop front on Linden Street" },
+  { src: "/images/play/poppies.webp", alt: "White poppies in a glass vase" },
+];
+const rows = ["hero-title", "hero-lead", "hero-cta", "hero-photo"];
 ---
 
 <section class="section play" id="try">
@@ -38,37 +45,97 @@ const pictures = ["/images/examples/project.jpg", "/images/examples/house.jpg", 
       </Text>
     </div>
 
-    <div class="play__stage" data-play>
-      <div class="play__page">
-        <div class="play__bar">
-          <span class="play__file">Home</span>
-          <span class="play__state" data-state aria-live="polite">No changes</span>
-          <button type="button" data-undo disabled>Undo</button>
-          <button type="button" data-discard disabled>Discard</button>
-          <button type="button" class="play__save" data-save disabled>Save</button>
-        </div>
-        <div class="play__site">
-          <div class="play__copy">
-            <p class="play__h" data-node="hero-title" contenteditable="true" spellcheck="false" role="textbox" aria-label="Headline">Towers that catch the last light</p>
-            <p class="play__p" data-node="hero-lead" contenteditable="true" spellcheck="false" role="textbox" aria-label="Paragraph">Forty floors on the harbour, open since spring.</p>
-            <span class="play__cta" data-node="hero-cta" contenteditable="true" spellcheck="false" role="textbox" aria-label="Button">See the building</span>
-          </div>
-          <button type="button" class="play__photo" data-node="hero-photo" data-pictures={JSON.stringify(pictures)} aria-label="Change the picture">
-            <img src={pictures[0]} alt="" width="900" height="600" />
-            <span>Change picture</span>
-          </button>
-        </div>
+    <div class="play__app" data-play data-pictures={JSON.stringify(pictures)}>
+      <!-- The editor's own bar. -->
+      <div class="play__bar">
+        <span class="play__brand"><Logo /></span>
+        <span class="play__page-name">Home <small>/</small></span>
+        <span class="play__state" data-state aria-live="polite">No changes</span>
+        <button type="button" data-undo disabled>Undo</button>
+        <button type="button" data-discard disabled>Discard</button>
+        <button type="button" class="play__save" data-save disabled>Save</button>
       </div>
 
-      <div class="play__under">
-        <div class="codebox play__code">
-          <p class="codebox__file">src/pages/index.astro, unchanged</p>
+      <!-- The owner's own site: a florist, nothing of ours in its look. -->
+      <div class="play__canvas" data-canvas>
+        <div class="site" data-site>
+          <div class="site__page">
+            <nav class="site__nav" aria-hidden="true">
+              <span class="site__logo">Linden<em>&amp;</em>Bloom</span>
+              <span class="site__links"><span>Shop</span><span>Weddings</span><span>Workshops</span><span>Visit us</span></span>
+              <span class="site__basket">Basket · 0</span>
+            </nav>
+            <div class="site__hero">
+              <div class="site__copy">
+                <p class="site__kicker" aria-hidden="true">Open today · 8:00 – 18:00</p>
+                <p class="site__h" data-node="hero-title" contenteditable="true" spellcheck="false" role="textbox" aria-label="Headline">Flowers picked this morning</p>
+                <p class="site__p" data-node="hero-lead" contenteditable="true" spellcheck="false" role="textbox" aria-label="Paragraph">Bouquets tied by hand on Linden Street.</p>
+                <a class="site__cta" data-node="hero-cta" contenteditable="true" spellcheck="false" role="textbox" aria-label="Button">Order a bouquet</a>
+              </div>
+              <button type="button" class="site__photo" data-node="hero-photo" aria-label="Picture: click to change it" aria-expanded="false">
+                <img src={pictures[0].src} alt={pictures[0].alt} width="560" height="373" />
+                <span class="site__photo-hint" aria-hidden="true">Click to change</span>
+              </button>
+            </div>
+            <div class="site__strip" aria-hidden="true">
+              <span>Same-day delivery before noon</span>
+              <span>12 Linden Street</span>
+              <span>Workshops on Saturdays</span>
+            </div>
+          </div>
+
+          <!-- The picture's settings open beside the page, as the Brim.js editor's sidebar does. Texts are written on the page. -->
+          <aside class="play__side" aria-label="Image Settings" data-side>
+            <div class="play__side-inner">
+              <header class="play__side-head">
+                <div>
+                  <h3>Image Settings</h3>
+                  <code>hero-photo</code>
+                </div>
+                <button type="button" class="play__close" data-close aria-label="Close" title="Close">
+                  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+                </button>
+              </header>
+              <div class="play__side-body">
+                <p class="play__fieldset"><span>Default</span></p>
+                <div class="play__field">
+                  <span>Picture</span>
+                  <div class="play__thumbs" role="radiogroup" aria-label="Picture">
+                    {pictures.map((p, i) => (
+                      <button type="button" role="radio" aria-checked={i === 0 ? "true" : "false"} data-pick={p.src} aria-label={p.alt}>
+                        <img src={p.src} alt="" width="120" height="80" loading="lazy" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <label class="play__field">
+                  <span>Alternative text</span>
+                  <input type="text" data-alt spellcheck="false" />
+                </label>
+                <p class="play__fieldset play__fieldset--closed"><span>Reset</span></p>
+              </div>
+            </div>
+          </aside>
+        </div>
+        <span class="play__tag" data-tag hidden></span>
+      </div>
+
+      <!-- Under the editor: the cause and the effect, side by side. -->
+      <div class="play__dock">
+        <div class="play__code">
+          <p class="play__dock-title">
+            <span class="play__dot" aria-hidden="true"></span>src/pages/index.astro
+            <span class="play__badge">unchanged</span>
+          </p>
           <Code code={code} lang="astro" theme={ember} />
         </div>
         <div class="play__db">
-          <p class="play__db-title">What the owner saved</p>
+          <p class="play__dock-title">
+            <span class="play__dot play__dot--db" aria-hidden="true"></span>What the owner saved
+            <span class="play__badge">SQLite</span>
+          </p>
           <dl data-rows>
-            {["hero-title", "hero-lead", "hero-cta", "hero-photo"].map((node) => (
+            {rows.map((node) => (
               <div data-row={node}>
                 <dt>{node}</dt>
                 <dd>as in the code</dd>
@@ -82,23 +149,41 @@ const pictures = ["/images/examples/project.jpg", "/images/examples/house.jpg", 
 </section>
 
 <script>
+  type Values = Record<string, string>;
+  type Picture = { src: string; alt: string };
+
   for (const root of document.querySelectorAll<HTMLElement>("[data-play]")) {
+    const pictures: Picture[] = JSON.parse(root.dataset.pictures!);
+    const canvas = root.querySelector<HTMLElement>("[data-canvas]")!;
+    const site = root.querySelector<HTMLElement>("[data-site]")!;
     const nodes = [...root.querySelectorAll<HTMLElement>("[data-node]")];
-    const photo = root.querySelector<HTMLElement>(".play__photo")!;
+    const byNode = (id: string) => nodes.find((n) => n.dataset.node === id)!;
+    const texts = nodes.filter((n) => n.isContentEditable);
+    const cta = byNode("hero-cta");
+    const photo = byNode("hero-photo");
     const img = photo.querySelector("img")!;
-    const pictures: string[] = JSON.parse(photo.dataset.pictures!);
-    const read = (): Record<string, string> =>
-      Object.fromEntries(nodes.map((n) => [n.dataset.node!, n === photo ? img.getAttribute("src")! : n.innerText.trim()]));
-    const write = (values: Record<string, string>) => {
-      for (const n of nodes) {
-        const value = values[n.dataset.node!];
-        if (n === photo) img.setAttribute("src", value);
-        else if (n.innerText.trim() !== value) n.textContent = value;
-      }
+
+    const tag = root.querySelector<HTMLElement>("[data-tag]")!;
+    const side = root.querySelector<HTMLElement>("[data-side]")!;
+    const altField = root.querySelector<HTMLInputElement>("[data-alt]")!;
+    const picks = [...root.querySelectorAll<HTMLButtonElement>("[data-pick]")];
+
+    const textOf = (n: HTMLElement) => n.innerText.replace(/\n$/, "").trim();
+    /** Every value the owner can change, under the name it is saved with. */
+    const read = (): Values => ({
+      ...Object.fromEntries(texts.map((n) => [n.dataset.node!, textOf(n)])),
+      "hero-photo": img.getAttribute("src")!,
+      "hero-photo.alt": img.alt,
+    });
+    const write = (v: Values) => {
+      for (const n of texts) if (textOf(n) !== v[n.dataset.node!]) n.textContent = v[n.dataset.node!];
+      img.setAttribute("src", v["hero-photo"]);
+      img.alt = v["hero-photo.alt"];
     };
     const inCode = read();
     let live = read();
-    let steps: Record<string, string>[] = [read()];
+    let steps: Values[] = [read()];
+    let selected: string | null = null;
 
     const state = root.querySelector<HTMLElement>("[data-state]")!;
     const save = root.querySelector<HTMLButtonElement>("[data-save]")!;
@@ -106,16 +191,25 @@ const pictures = ["/images/examples/project.jpg", "/images/examples/house.jpg", 
     const discard = root.querySelector<HTMLButtonElement>("[data-discard]")!;
     const lines = [...root.querySelectorAll<HTMLElement>(".play__code .line")];
 
+    /** What a row shows for a node: its text, or the picture's file. */
+    const shown = (v: Values, node: string) =>
+      node === "hero-photo" ? v[node].split("/").pop()! : v[node].replace(/\s+/g, " ") || "empty";
+    const keysOf = (node: string) => Object.keys(inCode).filter((k) => k === node || k.startsWith(`${node}.`));
+
     const show = (message?: string) => {
       const now = read();
       const changed = Object.keys(now).filter((key) => now[key] !== live[key]);
-      state.textContent = message ?? (changed.length ? `${changed.length} unsaved ${changed.length === 1 ? "change" : "changes"}` : "No changes");
+      state.textContent = message ?? (changed.length ? `${changed.length} unsaved ${changed.length === 1 ? "change" : "changes"}` : JSON.stringify(live) === JSON.stringify(inCode) ? "No changes" : "All saved");
+      state.dataset.dirty = changed.length ? "true" : "";
       save.disabled = discard.disabled = changed.length === 0;
       undo.disabled = steps.length < 2;
-      for (const key of Object.keys(now)) {
-        const row = root.querySelector<HTMLElement>(`[data-row="${key}"]`)!;
-        row.dataset.kind = changed.includes(key) ? "draft" : now[key] !== inCode[key] ? "saved" : "";
-        row.querySelector("dd")!.textContent = now[key] === inCode[key] && !changed.includes(key) ? "as in the code" : now[key].replace(/\s+/g, " ").split("/").pop()! || "empty";
+      for (const row of root.querySelectorAll<HTMLElement>("[data-row]")) {
+        const node = row.dataset.row!;
+        const keys = keysOf(node);
+        const draft = keys.some((k) => changed.includes(k));
+        const own = keys.some((k) => now[k] !== inCode[k]);
+        row.dataset.kind = draft ? "draft" : own ? "saved" : "";
+        row.querySelector("dd")!.textContent = draft || own ? shown(now, node) : "as in the code";
       }
     };
     const record = () => {
@@ -124,25 +218,52 @@ const pictures = ["/images/examples/project.jpg", "/images/examples/house.jpg", 
       show();
     };
 
-    /** Lights the lines of code the selected element comes from. */
-    const point = (node?: string) => {
+    /** Puts the nodeId label on the selected element, as the editor does. */
+    const placeTag = () => {
+      tag.hidden = !selected;
+      if (!selected) return;
+      const el = byNode(selected);
+      const a = el.getBoundingClientRect();
+      const b = canvas.getBoundingClientRect();
+      tag.textContent = selected;
+      // Above the element's right corner, or inside the picture's.
+      const inside = el === photo;
+      tag.style.left = `${Math.max(0, a.right - b.left - tag.offsetWidth - (inside ? 10 : -5))}px`;
+      tag.style.top = `${Math.max(0, inside ? a.top - b.top + 10 : a.top - b.top - tag.offsetHeight - 7)}px`;
+    };
+
+    /** Shows the picture's current settings in the sidebar. */
+    const fill = () => {
+      altField.value = img.alt;
+      for (const p of picks) p.setAttribute("aria-checked", String(p.dataset.pick === img.getAttribute("src")));
+    };
+
+    /** Selects a node: its lines in the code, its row in the database, and for the picture its settings beside the page. */
+    const select = (node: string | null) => {
+      selected = node;
+      for (const n of nodes) n.classList.toggle("is-selected", n.dataset.node === node);
+      const open = node === "hero-photo";
+      site.classList.toggle("is-open", open);
+      photo.setAttribute("aria-expanded", String(open));
+      if (open) fill();
+      placeTag();
       const start = node ? lines.findIndex((line) => line.textContent?.includes(`"${node}"`)) : -1;
       const single = start >= 0 && lines[start].textContent?.includes("/>");
       lines.forEach((line, i) => line.classList.toggle("is-on", start >= 0 && i >= start && i <= start + (single ? 0 : 2)));
       for (const row of root.querySelectorAll<HTMLElement>("[data-row]")) row.classList.toggle("is-on", row.dataset.row === node);
     };
 
-    for (const n of nodes) {
-      n.addEventListener("focus", () => point(n.dataset.node));
-      n.addEventListener("pointerenter", () => point(n.dataset.node));
-      if (n === photo) {
-        n.addEventListener("click", () => {
-          img.setAttribute("src", pictures[(pictures.indexOf(img.getAttribute("src")!) + 1) % pictures.length]);
-          record();
-        });
-        continue;
-      }
-      n.addEventListener("input", () => show());
+    photo.addEventListener("click", () => select(selected === "hero-photo" ? null : "hero-photo"));
+    for (const n of texts) {
+      n.addEventListener("focus", () => select(n.dataset.node!));
+      n.addEventListener("click", (event) => {
+        event.preventDefault();
+        if (selected !== n.dataset.node) select(n.dataset.node!);
+      });
+      n.addEventListener("input", () => {
+        placeTag();
+        show();
+      });
       n.addEventListener("blur", record);
       n.addEventListener("paste", (event) => {
         event.preventDefault();
@@ -153,11 +274,34 @@ const pictures = ["/images/examples/project.jpg", "/images/examples/house.jpg", 
         // Enter writes on, as in the editor: a new line in a text, nothing in a button.
         if (event.key === "Enter") {
           event.preventDefault();
-          if (n.dataset.node !== "hero-cta") document.execCommand("insertLineBreak");
+          if (n !== cta) document.execCommand("insertLineBreak");
         }
         if (event.key === "Escape") n.blur();
       });
     }
+
+    root.querySelector("[data-close]")!.addEventListener("click", () => {
+      select(null);
+      photo.focus({ preventScroll: true });
+    });
+    side.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") select(null);
+    });
+    altField.addEventListener("input", () => {
+      img.alt = altField.value;
+      show();
+    });
+    altField.addEventListener("change", record);
+    for (const p of picks) {
+      p.addEventListener("click", () => {
+        const picture = pictures.find((x) => x.src === p.dataset.pick)!;
+        img.setAttribute("src", picture.src);
+        img.alt = picture.alt;
+        fill();
+        record();
+      });
+    }
+
     save.addEventListener("click", () => {
       record();
       live = read();
@@ -166,44 +310,90 @@ const pictures = ["/images/examples/project.jpg", "/images/examples/house.jpg", 
     discard.addEventListener("click", () => {
       write(live);
       steps = [read()];
+      fill();
+      placeTag();
       show();
     });
     undo.addEventListener("click", () => {
       record();
       if (steps.length > 1) steps.pop();
       write(steps.at(-1)!);
+      fill();
+      placeTag();
       show();
     });
-    point("hero-title");
+    // The page narrows while the sidebar opens: the label follows its element.
+    new ResizeObserver(placeTag).observe(canvas);
+    new ResizeObserver(placeTag).observe(photo);
+    site.addEventListener("transitionend", placeTag);
+    select("hero-title");
+    show();
   }
 </script>
 
 <style>
-  .play__page {
+  /* The editor: a white window with the brand's colour along its top edge. */
+  .play__app {
+    position: relative;
     overflow: hidden;
     border: 1px solid var(--line);
-    border-radius: var(--radius);
+    border-radius: 1rem;
     background: #fff;
-    box-shadow: 0 40px 70px -50px rgb(20 20 22 / 0.5);
+    box-shadow:
+      0 1px 0 rgb(20 20 22 / 0.03),
+      0 50px 90px -60px rgb(201 48 15 / 0.45),
+      0 30px 60px -45px rgb(20 20 22 / 0.35);
+  }
+
+  .play__app::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3px;
+    background: var(--brand-gradient);
   }
 
   .play__bar {
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.6rem 0.75rem 0.6rem 1.1rem;
+    padding: 0.7rem 0.75rem 0.6rem 1rem;
     border-bottom: 1px solid var(--line);
     font-size: 0.9rem;
   }
 
-  .play__file {
+  .play__brand {
+    display: inline-flex;
+    padding-right: 0.75rem;
+    border-right: 1px solid var(--line);
+  }
+
+  .play__brand :global(svg) {
+    width: 17px;
+    height: 22px;
+  }
+
+  .play__page-name {
+    padding: 0.3rem 0.6rem;
+    border-radius: 0.4rem;
+    background: var(--paper-2);
     font-weight: 600;
+  }
+
+  .play__page-name small {
+    color: var(--ink-2);
+    font-weight: 400;
   }
 
   .play__state {
     margin-inline: auto 0.5rem;
     color: var(--ink-2);
     font-variant-numeric: tabular-nums;
+  }
+
+  .play__state[data-dirty="true"] {
+    color: var(--accent-text);
+    font-weight: 600;
   }
 
   .play__bar button {
@@ -228,55 +418,131 @@ const pictures = ["/images/examples/project.jpg", "/images/examples/house.jpg", 
     font-weight: 600;
   }
 
-  /* The owner's own site: a dark studio, nothing of ours in its look. */
-  .play__site {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    min-height: clamp(22rem, 38vw, 33rem);
-    background: #d9dedb;
-    color: #17211d;
+  .play__canvas {
+    position: relative;
+    padding: 1rem;
+    background:
+      radial-gradient(circle at 1px 1px, rgb(20 20 22 / 0.09) 1px, transparent 0) 0 0 / 14px 14px,
+      #f6f6f4;
   }
 
-  .play__copy {
+  /* ——— The florist's site ——— */
+  /* The page and, when the picture is clicked, its sidebar: the page narrows to make room, as in the editor. */
+  .site {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 0;
+    transition: grid-template-columns 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+    overflow: hidden;
+    border-radius: 0.6rem;
+    background: #f7f0e6;
+    color: #23392e;
+    box-shadow: 0 1px 2px rgb(20 20 22 / 0.08), 0 18px 40px -28px rgb(20 20 22 / 0.4);
+    font-family: "Iowan Old Style", Palatino, Georgia, serif;
+  }
+
+  .site__nav {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 0.95rem 1.6rem;
+    border-bottom: 1px solid rgb(35 57 46 / 0.12);
+    font: 400 0.82rem/1 var(--font);
+  }
+
+  .site__logo {
+    font: 600 1.15rem/1 "Iowan Old Style", Palatino, Georgia, serif;
+    letter-spacing: -0.01em;
+  }
+
+  .site__logo em {
+    margin-inline: 0.1em;
+    color: #b8573b;
+    font-weight: 400;
+  }
+
+  .site__links {
+    display: flex;
+    gap: 1.25rem;
+    margin-left: auto;
+    color: rgb(35 57 46 / 0.75);
+  }
+
+  .site__basket {
+    padding: 0.45rem 0.8rem;
+    border: 1px solid rgb(35 57 46 / 0.25);
+    border-radius: 2rem;
+  }
+
+  .site__hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+    gap: clamp(1rem, 2.5vw, 2rem);
+    align-items: stretch;
+    padding: clamp(1.25rem, 2.5vw, 2rem) clamp(1.25rem, 2.5vw, 2rem) clamp(1.25rem, 2.5vw, 2rem) clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .site__copy {
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
+    justify-content: center;
     align-items: flex-start;
-    gap: 1.25rem;
-    padding: clamp(1.5rem, 4vw, 3.5rem);
+    gap: 1rem;
+    min-width: 0;
+    padding-block: 1rem;
   }
 
-  .play__copy > * {
+  /* Whatever the owner writes stays in its column: a long word breaks instead of running under the picture. */
+  .site__copy > * {
+    max-width: 100%;
     margin: 0;
     white-space: pre-line;
+    overflow-wrap: anywhere;
   }
 
-  .play__h {
-    font: 400 clamp(1.9rem, 4vw, 3.6rem) / 1.05 "Iowan Old Style", Palatino, Georgia, serif;
+  .site__kicker {
+    color: #b8573b;
+    font: 600 0.72rem/1 var(--font);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .site__h {
+    font-size: clamp(1.9rem, 3.6vw, 3.3rem);
+    font-weight: 400;
+    line-height: 1.02;
     letter-spacing: -0.02em;
+    text-wrap: balance;
   }
 
-  .play__p {
-    font: 400 1.15rem/1.5 "Iowan Old Style", Palatino, Georgia, serif;
+  .site__p {
+    max-width: min(24rem, 100%) !important;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    color: rgb(35 57 46 / 0.85);
   }
 
-  .play__cta {
-    padding: 0.75rem 1.4rem;
+  .site__cta {
+    margin-top: 0.4rem !important;
+    padding: 0.8rem 1.4rem;
     border-radius: 2rem;
-    background: #17211d;
-    color: #fff;
-    font-size: 1rem;
+    background: #23392e;
+    color: #f7f0e6;
+    font: 500 0.95rem/1.2 var(--font);
+    text-decoration: none;
   }
 
-  .play__photo {
+  .site__photo {
     position: relative;
+    min-height: clamp(14rem, 22vw, 18rem);
     padding: 0;
+    overflow: hidden;
     border: 0;
-    background: #17211d;
+    border-radius: 0.5rem 0.5rem 8rem 0.5rem;
+    background: #d9c8b4;
     cursor: pointer;
   }
 
-  .play__photo img {
+  .site__photo img {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -284,135 +550,421 @@ const pictures = ["/images/examples/project.jpg", "/images/examples/house.jpg", 
     object-fit: cover;
   }
 
-  .play__photo span {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    padding: 0.5rem 0.75rem;
-    background: var(--brand-vermilion);
-    color: #fff;
-    font: 600 0.875rem/1 var(--font);
+  .site__strip {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 1.6rem;
+    background: #23392e;
+    color: rgb(247 240 230 / 0.85);
+    font: 400 0.8rem/1.3 var(--font);
   }
 
+  /* ——— Selection, as in the editor ——— */
   [data-node] {
-    outline: 2px solid transparent;
-    outline-offset: 4px;
+    outline: 2px dashed transparent;
+    outline-offset: 5px;
     cursor: text;
+    transition: outline-color 0.12s ease;
   }
 
-  .play__photo[data-node] {
+  .site__photo[data-node] {
     outline-offset: -2px;
     cursor: pointer;
   }
 
   [data-node]:hover {
-    outline-color: color-mix(in srgb, var(--brand-vermilion) 55%, transparent);
+    outline-color: color-mix(in srgb, var(--brand-vermilion) 50%, transparent);
   }
 
+  [data-node].is-selected,
   [data-node]:focus {
-    outline-color: var(--brand-vermilion);
+    outline: 2px solid var(--brand-vermilion);
   }
 
-  .play__under {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 1.25rem;
+  .play__tag {
+    position: absolute;
+    z-index: 1;
+    padding: 0.2rem 0.45rem;
+    border-radius: 0.3rem;
+    background: var(--brand-vermilion);
+    color: #fff;
+    font: 500 0.72rem/1.2 var(--mono);
+    pointer-events: none;
+  }
+
+  .site.is-open {
+    grid-template-columns: minmax(0, 1fr) 17.5rem;
+  }
+
+  .site__page {
+    min-width: 0;
+  }
+
+  /* ——— The sidebar: the look of the Brim.js editor's own ——— */
+  .play__side {
+    min-width: 0;
+    overflow: hidden;
+    border-left: 1px solid rgb(35 57 46 / 0.14);
+    background: #fff;
+    color: #0a0a0a;
+    visibility: hidden;
+    transition: visibility 0s 0.35s;
+  }
+
+  .site.is-open .play__side {
+    visibility: visible;
+    transition: none;
+  }
+
+  .play__side-inner {
+    width: 17.5rem;
+  }
+
+  .play__side-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 1.1rem 0.9rem 0.5rem 1.4rem;
+  }
+
+  .play__side-head > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .play__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border: 0;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .play__close:hover {
+    background: #f4f4f5;
+  }
+
+  .site__photo-hint {
+    position: absolute;
+    left: 0.75rem;
+    bottom: 0.75rem;
+    padding: 0.35rem 0.6rem;
+    border-radius: 2rem;
+    background: rgb(20 20 22 / 0.72);
+    color: #fff;
+    font: 500 0.75rem/1 var(--font);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  .site__photo:hover .site__photo-hint,
+  .site__photo:focus-visible .site__photo-hint {
+    opacity: 1;
+  }
+
+  .site__photo[aria-expanded="true"] .site__photo-hint {
+    opacity: 0;
+  }
+
+  .play__side-head h3 {
+    margin: 0;
+    font: 600 1.1rem/1.3 var(--font);
+  }
+
+  .play__side-head code {
+    align-self: flex-start;
+    padding: 0.1rem 0.4rem;
+    border-radius: 0.25rem;
+    background: var(--tint);
+    color: var(--accent-text);
+    font: 500 0.75rem/1.5 var(--mono);
+  }
+
+  .play__side-body {
+    padding: 0.25rem 1.4rem 1.25rem;
+  }
+
+  .play__fieldset {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 0.75rem;
+    padding: 0.75rem 0 0;
+    font: 600 0.72rem/1 var(--font);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .play__fieldset span {
+    padding: 0.25rem 0.4rem;
+    border-radius: 3px;
+    background: #1e1e1e;
+    color: #fff;
+  }
+
+  .play__fieldset--closed {
     margin-top: 1.25rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid #e4e4e7;
+    color: #71717a;
+  }
+
+  .play__fieldset--closed span {
+    padding: 0;
+    background: none;
+    color: inherit;
+  }
+
+  .play__fieldset::after {
+    content: "";
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-right: 0.2rem;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(-135deg) translate(-2px, -2px);
+  }
+
+  .play__fieldset--closed::after {
+    transform: rotate(45deg);
+  }
+
+  .play__field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 1.1rem;
+    font: 500 0.875rem/1.4 var(--font);
+  }
+
+  .play__field input {
+    width: 100%;
+    padding: 0.55rem 0.65rem;
+    border: 1px solid #e4e4e7;
+    border-radius: 0.375rem;
+    background: #fff;
+    color: inherit;
+    font: 400 0.875rem/1.45 var(--font);
+  }
+
+  .play__field input:focus {
+    border-color: #a1a1aa;
+    outline: 2px solid color-mix(in srgb, var(--brand-orange) 35%, transparent);
+    outline-offset: 0;
+  }
+
+  .play__thumbs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+
+  .play__thumbs button {
+    aspect-ratio: 4 / 3;
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid transparent;
+    border-radius: 0.4rem;
+    background: #f4f4f5;
+    cursor: pointer;
+  }
+
+  .play__thumbs button[aria-checked="true"] {
+    border-color: var(--brand-vermilion);
+  }
+
+  .play__thumbs img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ——— The dock: the code and the database, right under the page ——— */
+  .play__dock {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    background: var(--night);
+    color: var(--night-ink);
+  }
+
+  .play__dock-title {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin: 0;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--night-line);
+    color: var(--night-ink-2);
+    font: 500 0.82rem/1.3 var(--mono);
+  }
+
+  .play__dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 2px;
+    background: var(--brand-gold);
+  }
+
+  .play__dot--db {
+    background: var(--brand-red);
+  }
+
+  .play__badge {
+    margin-left: auto;
+    padding: 0.1rem 0.45rem;
+    border: 1px solid var(--night-line);
+    border-radius: 1rem;
+    font: 500 0.72rem/1.4 var(--font);
+  }
+
+  .play__code :global(pre) {
+    margin: 0;
+    padding: 0.9rem 0 1rem 0.5rem;
+    overflow-x: auto;
+    background: transparent !important;
+    font-size: 0.78rem;
+    line-height: 1.6;
   }
 
   .play__code :global(.line) {
     display: inline-block;
     width: 100%;
     padding-left: 0.75rem;
-    opacity: 0.75;
+    opacity: 0.6;
     transition: opacity 0.15s ease;
   }
 
   .play__code :global(.line.is-on) {
     opacity: 1;
-    background: rgb(255 255 255 / 0.09);
-    box-shadow:
-      inset 3px 0 0 var(--brand-gold),
-      1.25rem 0 0 rgb(255 255 255 / 0.09);
+    background: rgb(255 255 255 / 0.08);
+    box-shadow: inset 3px 0 0 var(--brand-gold);
   }
 
   .play__db {
-    border-radius: var(--radius);
-    background: var(--paper-2);
-  }
-
-  .play__db-title {
-    margin: 0;
-    padding: 0.8rem 1.25rem;
-    border-bottom: 1px solid var(--line);
-    font-size: 0.85rem;
-    color: var(--ink-2);
+    border-left: 1px solid var(--night-line);
   }
 
   .play__db dl {
     display: grid;
+    gap: 0.2rem;
     margin: 0;
-    padding: 0.5rem 1.25rem;
+    padding: 0.75rem;
   }
 
   .play__db dl > div {
     display: grid;
-    grid-template-columns: 7.5rem minmax(0, 1fr);
-    gap: 1rem;
-    padding: 0.85rem 0.6rem;
-    margin-inline: -0.6rem;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: baseline;
+    padding: 0.7rem 0.6rem;
     border-radius: 0.4rem;
+    transition: background 0.15s ease;
   }
 
   .play__db dl > div.is-on {
-    background: #fff;
+    background: rgb(255 255 255 / 0.07);
+    box-shadow: inset 3px 0 0 var(--brand-red);
   }
 
   .play__db dt {
-    font: 500 0.86rem/1.6 var(--mono);
+    color: #ffab4a;
+    font: 500 0.8rem/1.5 var(--mono);
   }
 
   .play__db dd {
     margin: 0;
-    color: var(--ink-2);
+    overflow: hidden;
+    color: var(--night-ink-2);
+    font-size: 0.9rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .play__db [data-kind="draft"] dd,
   .play__db [data-kind="saved"] dd {
-    color: var(--ink);
+    color: var(--night-ink);
     font-weight: 600;
   }
 
-  .play__db [data-kind="draft"] dd::after {
+  .play__db [data-kind] dd::before {
+    display: inline-block;
+    margin-right: 0.5rem;
+    padding: 0.05rem 0.4rem;
+    border-radius: 0.2rem;
+    font: 600 0.7rem/1.5 var(--font);
+    vertical-align: 0.08em;
+  }
+
+  .play__db [data-kind="draft"] dd::before {
     content: "draft";
-    margin-left: 0.6rem;
-    padding: 0.05rem 0.4rem;
-    border-radius: 0.2rem;
     background: var(--brand-gold);
-    font-size: 0.8rem;
+    color: #141416;
   }
 
-  .play__db [data-kind="saved"] dd::after {
+  .play__db [data-kind="saved"] dd::before {
     content: "live";
-    margin-left: 0.6rem;
-    padding: 0.05rem 0.4rem;
-    border-radius: 0.2rem;
-    background: #bfe8cb;
-    font-size: 0.8rem;
+    background: #7ddc9b;
+    color: #0e2a17;
   }
 
-  @media (max-width: 860px) {
-    .play__site,
-    .play__under {
+  @media (max-width: 1100px) {
+    .site__links {
+      display: none;
+    }
+
+    .site__basket {
+      margin-left: auto;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .play__dock,
+    .site__hero,
+    .site,
+    .site.is-open {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .play__photo {
-      min-height: 15rem;
-      order: -1;
+    /* On a phone the sidebar opens under the page, inside the site. */
+    .play__side {
+      display: none;
+      border-left: 0;
+      border-top: 1px solid rgb(35 57 46 / 0.14);
     }
 
-    .play__file {
+    .site.is-open .play__side {
+      display: block;
+    }
+
+    .play__side-inner {
+      width: auto;
+    }
+
+    .play__db {
+      border-left: 0;
+      border-top: 1px solid var(--night-line);
+    }
+
+    .site__photo {
+      order: -1;
+      min-height: 13rem;
+      border-radius: 0.5rem 0.5rem 5rem 0.5rem;
+    }
+
+    .site__strip span:nth-child(n + 2) {
+      display: none;
+    }
+
+    .play__page-name,
+    .play__brand {
       display: none;
     }
 
