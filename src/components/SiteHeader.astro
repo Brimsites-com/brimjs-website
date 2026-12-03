@@ -127,6 +127,7 @@ const isGithub = (href: string) => href.replace(/\/+$/, "") === GITHUB;
 
   .nav__links {
     display: flex;
+    align-items: center;
     gap: 1.6rem;
     margin: 0;
     padding: 0;
@@ -145,11 +146,21 @@ const isGithub = (href: string) => href.replace(/\/+$/, "") === GITHUB;
     color: var(--ink);
   }
 
+  .nav__gh-item {
+    display: flex;
+    align-items: center;
+  }
+
   .nav__links .nav__gh {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
     color: var(--ink);
+    line-height: 1;
+  }
+
+  .nav__gh svg {
+    display: block;
   }
 
   .nav__gh-label {
@@ -165,6 +176,7 @@ const isGithub = (href: string) => href.replace(/\/+$/, "") === GITHUB;
     display: inline-flex;
     align-items: center;
     gap: 0.2rem;
+    line-height: 1;
     font-size: 0.85rem;
     font-variant-numeric: tabular-nums;
     color: var(--ink-2);
