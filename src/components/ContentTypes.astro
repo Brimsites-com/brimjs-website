@@ -3,32 +3,42 @@ import { Code } from "astro:components";
 import { Link, Text } from "@brimsites/brimjs/components";
 import { ember } from "../lib/ember.ts";
 
-/** A content type from its declaration to the owner's form to the published page. The form and page are drawings. */
-const code = `import { defineContentType } from "@brimsites/brimjs";
-import ProjectPage from "../templates/ProjectPage.astro";
-
-export const project = defineContentType({
+/**
+ * A content type as a short film that plays on its own. The web designer types the declaration once; then the
+ * client, in the Brim.js editor as it really looks, presses New and fills the popup made from those fields, and the
+ * site lists the project and gives it a page. Everything is drawn here. It loops while it is on screen and
+ * rests on its last frame for those who prefer less motion. Photos: Unsplash.
+ */
+const code = `export const project = defineContentType({
   key: "project",
   label: "Projects",
-  singular: "Project",
   slug: "projects",
   component: ProjectPage,
-  ordered: true,
   fields: [
-    { name: "client", label: "Client", type: "text" },
-    { name: "year", label: "Year", type: "number" },
-    { name: "cover", label: "Photo",
-      type: "image", required: true },
-    { name: "photos", label: "Gallery", type: "gallery" },
-    { name: "story", label: "Story", type: "blocks" },
+    { name: "title", type: "text" },
+    { name: "summary", type: "text" },
+    { name: "photo", type: "image" },
   ],
 });`;
 
-const fields = [
-  ["Title", "Harbour Towers"],
-  ["Client", "Norrvik Port"],
-  ["Year", "2025"],
-  ["Photo", "towers-dusk.jpg"],
+const existing = [
+  { title: "Linden Flat", slug: "linden-flat", meta: "A family flat, Bucharest", image: "/images/types/linden-flat.webp", when: "2 days ago" },
+  { title: "Lake House", slug: "lake-house", meta: "A weekend house by the lake", image: "/images/types/lake-house.webp", when: "last week" },
+  { title: "Birch Kitchen", slug: "birch-kitchen", meta: "A small kitchen, made calm", image: "/images/types/birch-kitchen.webp", when: "last month" },
+];
+const added = {
+  title: "Forest Cabin",
+  slug: "forest-cabin",
+  summary: "An A-frame in the pines, warm in every season.",
+  image: "/images/types/forest-cabin.webp",
+  wide: "/images/types/forest-cabin-wide.webp",
+};
+
+const steps = [
+  { label: "Declare", caption: "The web designer declares a content type once, in code." },
+  { label: "Add", caption: "The client adds a project in the editor, with a form made from those fields." },
+  { label: "Listed", caption: "Published, it takes its place in the site's list on its own." },
+  { label: "Its page", caption: "And it gets a page of its own, drawn by the designer's template." },
 ];
 ---
 
@@ -47,32 +57,305 @@ const fields = [
       </div>
     </div>
 
-    <div class="types__flow">
-      <div class="codebox types__code">
-        <p class="codebox__file">src/content-types/project.ts</p>
-        <Code code={code} lang="ts" theme={ember} />
-      </div>
-      <div class="types__form" aria-hidden="true">
-        <p class="types__form-title">New project</p>
-        {fields.map(([label, value]) => (
-          <p class="types__field">
-            <span>{label}</span>
-            <b>{value}</b>
-          </p>
+    <div class="film" data-film data-steps={JSON.stringify(steps)}>
+      <ol class="film__steps">
+        {steps.map((step, i) => (
+          <li><button type="button" data-go={i}><b>{i + 1}</b> {step.label}</button></li>
         ))}
-        <span class="types__create">Create Project</span>
+      </ol>
+
+      <div class="film__frame">
+        <div class="film__stage" data-stage>
+          <!-- 1. The web designer types the content type -->
+          <div class="scene scene--code" data-scene="code">
+            <div class="bar bar--dark"><i></i><i></i><i></i><span>src/content-types/project.ts</span></div>
+            <div class="film__code"><Code code={code} lang="ts" theme={ember} /></div>
+            <span class="caret" data-caret><em>Web designer</em></span>
+          </div>
+
+          <!-- 2. The client in the editor -->
+          <div class="scene scene--editor" data-scene="editor">
+            <div class="bar"><i></i><i></i><i></i><span>studiolumen.com/admin/edit</span></div>
+            <div class="ed">
+              <div class="ed__tools">
+                <span class="ed__page" data-target="page">
+                  <svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 1.5h5l3 3v10H4z" fill="none" stroke="currentColor" stroke-width="1.3" /></svg>
+                  Home <small>▾</small>
+                </span>
+                <span class="ed__new" data-target="new">+ New</span>
+                <span class="ed__pill"><i></i>Public <small>▾</small></span>
+                <span class="ed__devices"><b></b><b></b><b></b></span>
+                <span class="ed__icons"><b></b><b></b><b></b></span>
+              </div>
+              <div class="ed__body">
+                <div class="ed__canvas">
+                  <div class="mini">
+                    <p class="mini__nav"><b>Studio Lumen</b><span>Projects</span><span>Studio</span><span>Contact</span></p>
+                    <div class="mini__hero">
+                      <p>Homes that feel<br />like a long breath.</p>
+                      <img src="/images/types/linden-flat.webp" alt="" width="320" height="213" loading="lazy" />
+                    </div>
+                  </div>
+                </div>
+                <aside class="ed__inspector">
+                  <p class="ed__inspector-title">Inspector</p>
+                  <p class="ed__inspector-head">Choose what to edit</p>
+                  <p class="ed__inspector-text">Open block settings or Page settings to see its properties here.</p>
+                </aside>
+              </div>
+            </div>
+
+            <!-- The editor's New: a popup with the form made from the content type's fields -->
+            <div class="qc" data-modal>
+              <div class="qc__box">
+                <div class="qc__head">
+                  <p>New project</p>
+                  <span class="qc__close">✕</span>
+                </div>
+                <div class="qc__fields">
+                  <label class="f"><span>Title</span><b class="f__input" data-type data-text={added.title}></b></label>
+                  <label class="f"><span>Address</span><b class="f__input f__input--muted" data-address>/projects/</b></label>
+                  <label class="f"><span>Summary *</span><b class="f__input f__area" data-type data-text={added.summary}></b></label>
+                  <div class="f f--photo">
+                    <span>Photo *</span>
+                    <div class="f__photo">
+                      <div class="f__empty" data-photo-empty>
+                        <p>No image selected</p>
+                        <p class="f__photo-btns"><span class="btn-dark" data-target="upload">Upload</span><span class="f__ghost">Choose from site</span></p>
+                      </div>
+                      <img src={added.image} alt="" width="320" height="400" loading="lazy" data-photo />
+                    </div>
+                  </div>
+                </div>
+                <div class="qc__foot">
+                  <span class="f__select-mini">Published ▾</span>
+                  <span class="qc__cancel">Cancel</span>
+                  <span class="btn-dark btn-hot" data-target="create">Create Project</span>
+                </div>
+              </div>
+            </div>
+            <p class="ed__toast" data-toast>Forest Cabin is published</p>
+          </div>
+
+          <!-- 3. The site's list, 4. the item's own page -->
+          <div class="scene scene--site" data-scene="site">
+            <div class="bar"><i></i><i></i><i></i><span>studiolumen.com/projects</span></div>
+            <div class="site2">
+              <p class="site2__nav"><b>Studio Lumen</b><span>Projects</span><span>Studio</span><span>Contact</span></p>
+              <p class="site2__title">Selected projects</p>
+              <div class="site2__grid">
+                <figure class="site2__card site2__card--new" data-target="card">
+                  <img src={added.image} alt="" width="320" height="400" loading="lazy" />
+                  <figcaption><b>{added.title}</b><span>{added.summary}</span></figcaption>
+                  <em>New</em>
+                </figure>
+                {existing.map((item) => (
+                  <figure class="site2__card">
+                    <img src={item.image} alt="" width="320" height="213" loading="lazy" />
+                    <figcaption><b>{item.title}</b><span>{item.meta}</span></figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div class="scene scene--page" data-scene="page">
+            <div class="bar"><i></i><i></i><i></i><span>studiolumen.com/projects/{added.slug}</span></div>
+            <div class="page2">
+              <img src={added.wide} alt="" width="1200" height="500" loading="lazy" />
+              <div class="page2__text">
+                <p class="page2__kicker">Project</p>
+                <p class="page2__title">{added.title}</p>
+                <p class="page2__lead">{added.summary}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="cursor" data-cursor aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 2l15 9.2-6.6 1.3 3.9 7.4-2.9 1.5-3.9-7.4L4 18.8z" fill="#141416" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" /></svg>
+            <em>Client</em>
+          </div>
+        </div>
       </div>
-      <figure class="types__page">
-        <img src="/images/examples/project.jpg" alt="Glass towers seen from the street at dusk" width="900" height="600" loading="lazy" />
-        <figcaption>
-          <strong>Harbour Towers</strong>
-          <span>Norrvik Port, 2025</span>
-          <code>/projects/harbour-towers</code>
-        </figcaption>
-      </figure>
+
+      <p class="film__caption" data-caption aria-live="polite">{steps[0].caption}</p>
     </div>
   </div>
 </section>
+
+<script>
+  type Step = { label: string; caption: string };
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  for (const film of document.querySelectorAll<HTMLElement>("[data-film]")) {
+    const steps: Step[] = JSON.parse(film.dataset.steps!);
+    const $ = <T extends HTMLElement>(sel: string) => film.querySelector<T>(sel)!;
+    const stage = $("[data-stage]");
+    const frame = $(".film__frame");
+    const cursor = $("[data-cursor]");
+    const caret = $("[data-caret]");
+    const caption = $("[data-caption]");
+    const modal = $("[data-modal]");
+    const toast = $("[data-toast]");
+    const address = $("[data-address]");
+    const photoEmpty = $("[data-photo-empty]");
+    const photo = $("[data-photo]");
+    const typed = [...film.querySelectorAll<HTMLElement>("[data-type]")];
+    const target = (name: string) => $(`[data-target="${name}"]`);
+
+    // Each line of code keeps its coloured pieces; typing fills their text back in, letter by letter.
+    const lines = [...film.querySelectorAll<HTMLElement>(".film__code .line")].map((line) => {
+      const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
+      const nodes: { node: Text; text: string }[] = [];
+      while (walker.nextNode()) nodes.push({ node: walker.currentNode as Text, text: walker.currentNode.textContent ?? "" });
+      return { line, nodes };
+    });
+    const clearCode = () => lines.forEach(({ nodes }) => nodes.forEach((n) => (n.node.textContent = "")));
+    const fillCode = () => lines.forEach(({ nodes }) => nodes.forEach((n) => (n.node.textContent = n.text)));
+
+    /** The stage is drawn at 960 by 540 and scaled to the room it has. */
+    let scale = 1;
+    new ResizeObserver(() => {
+      scale = frame.clientWidth / 960;
+      stage.style.transform = `scale(${scale})`;
+    }).observe(frame);
+
+    const point = (el: HTMLElement, dx = 0.5, dy = 0.6) => {
+      const a = el.getBoundingClientRect();
+      const b = stage.getBoundingClientRect();
+      cursor.style.transform = `translate(${(a.left - b.left + a.width * dx) / scale}px, ${(a.top - b.top + a.height * dy) / scale}px)`;
+    };
+    const click = async () => {
+      cursor.classList.add("is-click");
+      await wait(200);
+      cursor.classList.remove("is-click");
+    };
+
+    const show = (i: number, scene: string) => {
+      film.dataset.step = String(i);
+      film.dataset.scene = scene;
+      caption.textContent = steps[i].caption;
+      for (const b of film.querySelectorAll<HTMLElement>("[data-go]")) b.toggleAttribute("aria-current", Number(b.dataset.go) === i);
+    };
+    const reset = () => {
+      for (const el of [modal, toast, photo, photoEmpty, cursor, caret]) el.classList.remove("is-on");
+      film.classList.remove("is-added", "is-hover");
+      for (const t of typed) t.textContent = "";
+      address.textContent = "/projects/";
+    };
+
+    let run = 0;
+    async function play(from: number) {
+      const me = ++run;
+      const alive = () => me === run;
+      reset();
+
+      if (from <= 0) {
+        show(0, "code");
+        clearCode();
+        caret.classList.add("is-on");
+        for (const { line, nodes } of lines) {
+          line.append(caret);
+          for (const n of nodes) {
+            for (let k = 1; k <= n.text.length; k++) {
+              if (!alive()) return;
+              n.node.textContent = n.text.slice(0, k);
+              if (n.text[k - 1] !== " ") await wait(22);
+            }
+          }
+          await wait(90);
+        }
+        await wait(1400);
+      } else fillCode();
+      if (!alive()) return;
+      caret.classList.remove("is-on");
+
+      if (from <= 1) {
+        show(1, "editor");
+        cursor.style.transition = "none";
+        cursor.style.transform = "translate(560px, 380px)";
+        cursor.getBoundingClientRect();
+        cursor.style.transition = "";
+        cursor.classList.add("is-on");
+        await wait(500);
+        point(target("new"));
+        await wait(950);
+        if (!alive()) return;
+        await click();
+        modal.classList.add("is-on");
+        await wait(550);
+        for (const t of typed) {
+          point(t, 0.12, 0.5);
+          await wait(450);
+          for (const ch of t.dataset.text!) {
+            if (!alive()) return;
+            t.textContent += ch;
+            if (t === typed[0]) address.textContent = `/projects/${t.textContent.toLowerCase().trim().replace(/\s+/g, "-")}`;
+            await wait(45);
+          }
+          await wait(250);
+        }
+        point(target("upload"));
+        await wait(800);
+        await click();
+        photo.classList.add("is-on");
+        photoEmpty.classList.add("is-on");
+        await wait(800);
+        point(target("create"));
+        await wait(850);
+        if (!alive()) return;
+        await click();
+        modal.classList.remove("is-on");
+        toast.classList.add("is-on");
+        await wait(1500);
+      }
+      if (!alive()) return;
+
+      if (from <= 2) {
+        show(2, "site");
+        cursor.classList.add("is-on");
+        await wait(450);
+        film.classList.add("is-added");
+        await wait(1200);
+        point(target("card"), 0.5, 0.45);
+        await wait(900);
+        film.classList.add("is-hover");
+        await wait(400);
+        if (!alive()) return;
+        await click();
+        await wait(250);
+      }
+      if (!alive()) return;
+
+      show(3, "page");
+      cursor.classList.remove("is-on");
+      await wait(4200);
+      if (alive() && visible) play(0);
+    }
+
+    let visible = false;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still) {
+      fillCode();
+      film.classList.add("is-added");
+      show(3, "page");
+    } else {
+      new IntersectionObserver(([entry]) => {
+        const was = visible;
+        visible = entry.isIntersecting;
+        if (visible && !was) play(0);
+        if (!visible) run++;
+      }, { threshold: 0.35 }).observe(film);
+    }
+    for (const b of film.querySelectorAll<HTMLButtonElement>("[data-go]")) {
+      b.addEventListener("click", () => {
+        const i = Number(b.dataset.go);
+        if (still) show(i, ["code", "editor", "site", "page"][i]);
+        else play(i);
+      });
+    }
+  }
+</script>
 
 <style>
   .types :global(.types__link) {
@@ -82,119 +365,735 @@ const fields = [
     text-underline-offset: 0.25em;
   }
 
-  .types__flow {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-template-rows: auto auto;
+  /* ——— Frame, steps and caption ——— */
+  /* Narrower than the page, so the whole film fits on a laptop screen. */
+  .film {
+    max-width: 62rem;
+    margin-inline: auto;
   }
 
-  .types__code {
-    grid-area: 1 / 1 / 3 / 8;
-    align-self: start;
-    padding-bottom: 3rem;
+  .film__steps {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
   }
 
-  .types__page {
-    position: relative;
-    grid-area: 1 / 7 / 2 / 13;
-    z-index: 1;
-    margin: 3.5rem 0 0;
-    overflow: hidden;
-    border-radius: var(--radius);
-    background: #12181a;
-    color: #fff;
-  }
-
-  .types__page img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 11;
-    object-fit: cover;
-  }
-
-  .types__page figcaption {
-    position: absolute;
-    inset: auto 0 0;
-    display: grid;
-    justify-items: end;
-    padding: 5rem 1.75rem 1.5rem;
-    background: linear-gradient(transparent, rgb(10 14 16 / 0.85));
-  }
-
-  .types__page strong {
-    font: 400 2.4rem/1.1 "Iowan Old Style", Palatino, Georgia, serif;
-  }
-
-  .types__page code {
-    margin-top: 0.5rem;
-    font-size: 0.85rem;
-  }
-
-  .types__form {
-    grid-area: 2 / 6 / 3 / 10;
-    z-index: 2;
-    display: grid;
-    gap: 0.75rem;
-    margin-top: -3.5rem;
-    padding: 1.5rem;
+  .film__steps button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.4rem 0.8rem;
     border: 1px solid var(--line);
-    border-radius: var(--radius);
+    border-radius: 2rem;
     background: #fff;
-    box-shadow: 0 40px 70px -45px rgb(20 20 22 / 0.6);
+    color: var(--ink-2);
+    font: 500 0.85rem var(--font);
+    cursor: pointer;
   }
 
-  .types__form p {
+  .film__steps b {
+    display: inline-grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background: var(--paper-2);
+    font-size: 0.75rem;
+  }
+
+  .film__steps button[aria-current] {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .film__steps button[aria-current] b {
+    background: var(--brand-gold);
+    color: #141416;
+  }
+
+  .film__frame {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background:
+      radial-gradient(circle at 1px 1px, rgb(20 20 22 / 0.08) 1px, transparent 0) 0 0 / 14px 14px,
+      #f4f4f2;
+    box-shadow: 0 40px 80px -55px rgb(20 20 22 / 0.55);
+  }
+
+  .film__caption {
+    margin: 1rem 0 0;
+    color: var(--ink-2);
+    font-size: 1.05rem;
+    text-align: center;
+  }
+
+  /* The stage: drawn at 960 by 540, scaled by the script. */
+  .film__stage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 960px;
+    height: 540px;
+    transform-origin: 0 0;
+    color: #0a0a0a;
+    font-family: var(--font);
+  }
+
+  .film__stage p {
     margin: 0;
   }
 
-  .types__form-title {
-    font-weight: 600;
-    font-size: 1.15rem;
+  .scene {
+    position: absolute;
+    inset: 22px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgb(20 20 22 / 0.08), 0 20px 40px -28px rgb(20 20 22 / 0.45);
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+    transition:
+      opacity 0.45s ease,
+      transform 0.45s ease;
   }
 
-  .types__field {
-    display: grid;
-    grid-template-columns: 4.5rem minmax(0, 1fr);
+  .film[data-scene="code"] [data-scene="code"],
+  .film[data-scene="editor"] [data-scene="editor"],
+  .film[data-scene="site"] [data-scene="site"],
+  .film[data-scene="page"] [data-scene="page"] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .bar {
+    display: flex;
     align-items: center;
-    font-size: 0.925rem;
-    color: var(--ink-2);
+    gap: 6px;
+    height: 34px;
+    padding: 0 14px;
+    border-bottom: 1px solid #ececef;
+    background: #f7f7f8;
   }
 
-  .types__field b {
-    padding: 0.45rem 0.7rem;
-    border-radius: 0.35rem;
-    background: var(--paper-2);
-    color: var(--ink);
+  .bar i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #dcdce0;
+  }
+
+  .bar i:first-child {
+    background: var(--brand-gold);
+  }
+
+  .bar span {
+    margin-inline: auto;
+    padding: 3px 14px;
+    border-radius: 20px;
+    background: #fff;
+    color: #5c5c63;
+    font: 500 12px/1.4 var(--mono);
+  }
+
+  .bar--dark {
+    border-color: var(--night-line);
+    background: var(--night-2);
+  }
+
+  .bar--dark span {
+    background: var(--night);
+    color: var(--night-ink-2);
+  }
+
+  .btn-dark {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 13px;
+    border-radius: 6px;
+    background: #1e1e1d;
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* ——— 1. The code, typed ——— */
+  .scene--code {
+    background: var(--night);
+  }
+
+  .film__code :global(pre) {
+    margin: 0;
+    padding: 26px 34px;
+    background: transparent !important;
+    font-size: 17px;
+    line-height: 1.8;
+  }
+
+  .caret {
+    position: relative;
+    display: none;
+    width: 2px;
+    height: 1.2em;
+    margin-left: 1px;
+    vertical-align: -0.2em;
+    background: var(--brand-gold);
+    animation: blink 1s steps(1) infinite;
+  }
+
+  .caret.is-on {
+    display: inline-block;
+  }
+
+  /* Who is typing, beside the caret, where the line is still empty. */
+  .caret em {
+    position: absolute;
+    top: -2px;
+    left: 10px;
+    padding: 2px 8px;
+    border-radius: 0 4px 4px 4px;
+    background: var(--brand-gold);
+    color: #141416;
+    font: 600 12px/1.3 var(--font);
+    white-space: nowrap;
+    animation: none;
+  }
+
+  @keyframes blink {
+    50% {
+      background: transparent;
+    }
+  }
+
+  /* ——— 2. The editor, as Brim.js draws it ——— */
+  .ed {
+    position: relative;
+    height: calc(100% - 34px);
+    background: #f8f8f7;
+  }
+
+  .ed__tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 12px;
+    border-bottom: 1px solid #e4e4e7;
+    background: #fff;
+    font-size: 13px;
+  }
+
+  .ed__page {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+
+  .ed__page small,
+  .ed__pill small {
+    color: #71717a;
+  }
+
+  .ed__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid #e4e4e7;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .ed__pill i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #34d399;
+  }
+
+  .ed__devices {
+    display: inline-flex;
+    gap: 4px;
+    margin-inline: auto;
+    padding: 3px;
+    border-radius: 7px;
+    background: #f4f4f5;
+  }
+
+  .ed__devices b {
+    width: 22px;
+    height: 18px;
+    border-radius: 4px;
+  }
+
+  .ed__devices b:first-child {
+    border: 1px solid #a1a1aa;
+    background: #fff;
+  }
+
+  .ed__icons {
+    display: inline-flex;
+    gap: 12px;
+  }
+
+  .ed__icons b {
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid #3f3f46;
+    border-radius: 50%;
+  }
+
+  .ed__body {
+    display: grid;
+    grid-template-columns: 1fr 230px;
+    height: calc(100% - 44px);
+  }
+
+  .ed__canvas {
+    padding: 16px;
+    overflow: hidden;
+  }
+
+  .mini {
+    overflow: hidden;
+    border-radius: 6px;
+    background: #f5f1ea;
+    color: #2a2622;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+  }
+
+  .mini__nav {
+    display: flex;
+    gap: 16px;
+    padding: 12px 18px;
+    font-size: 11px;
+  }
+
+  .mini__nav b {
+    margin-right: auto;
+    font: 600 14px/1 "Iowan Old Style", Palatino, Georgia, serif;
+  }
+
+  .mini__hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    align-items: center;
+    padding: 6px 18px 18px;
+  }
+
+  .mini__hero p {
+    font: 400 30px/1.05 "Iowan Old Style", Palatino, Georgia, serif;
+  }
+
+  .mini__hero img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: 6px;
+    object-fit: cover;
+  }
+
+  .ed__inspector {
+    padding: 16px 18px;
+    border-left: 1px solid #e4e4e7;
+    background: #fff;
+  }
+
+  .ed__inspector-title {
+    margin-bottom: 18px !important;
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .ed__inspector-head {
+    margin-bottom: 4px !important;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .ed__inspector-text {
+    color: #71717a;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .ed__new {
+    padding: 6px 11px;
+    border-radius: 6px;
+    background: #1e1e1d;
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  /* The quick create popup over the editor, dimming it. */
+  .qc {
+    position: absolute;
+    inset: 34px 0 0;
+    display: grid;
+    place-items: center;
+    background: rgb(10 10 10 / 0.35);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .qc.is-on {
+    opacity: 1;
+  }
+
+  .qc__box {
+    width: 600px;
+    padding: 18px 20px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.45);
+    transform: translateY(10px) scale(0.98);
+    transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .qc.is-on .qc__box {
+    transform: none;
+  }
+
+  .qc__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .qc__head p {
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  .qc__close {
+    color: #71717a;
+    font-size: 13px;
+  }
+
+  .qc__fields {
+    display: grid;
+    grid-template-columns: 1fr 200px;
+    gap: 10px 16px;
+  }
+
+  .qc__foot {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #e4e4e7;
+    font-size: 13px;
+  }
+
+  .f__select-mini {
+    margin-right: auto;
+    padding: 6px 10px;
+    border: 1px solid #e4e4e7;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+
+  .qc__cancel {
+    color: #3f3f46;
+  }
+
+  .btn-hot {
+    background: var(--hot-gradient);
+  }
+
+  .ed__toast {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    padding: 9px 16px;
+    border-radius: 8px;
+    background: #1e1e1d;
+    color: #fff;
+    font-size: 13px;
+    opacity: 0;
+    transform: translate(-50%, 8px);
+    transition:
+      opacity 0.25s ease,
+      transform 0.25s ease;
+  }
+
+  .ed__toast.is-on {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .f {
+    display: grid;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .f small {
+    color: #71717a;
+    font-size: 10.5px;
     font-weight: 400;
   }
 
-  .types__create {
-    justify-self: end;
-    padding: 0.55rem 1rem;
-    border-radius: 0.4rem;
-    background: var(--ink);
-    color: #fff;
-    font-size: 0.925rem;
-    font-weight: 600;
+  .f__input {
+    min-height: 32px;
+    padding: 7px 10px;
+    border: 1px solid #e4e4e7;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 400;
   }
 
-  @media (max-width: 860px) {
-    .types__flow {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 1rem;
-    }
+  .f__input--muted {
+    color: #71717a;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
 
-    .types__code,
-    .types__form,
-    .types__page {
-      grid-area: auto;
-      margin: 0;
-      padding-bottom: 1.25rem;
-    }
+  .f__select {
+    display: flex;
+    justify-content: space-between;
+  }
 
-    .types__page {
-      padding: 0;
+  .f__area {
+    min-height: 54px;
+  }
+
+  .f--photo {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+  }
+
+  .f__photo {
+    position: relative;
+    height: 100%;
+    min-height: 190px;
+    overflow: hidden;
+    border: 1px solid #e4e4e7;
+    border-radius: 8px;
+  }
+
+  .f__empty {
+    display: grid;
+    place-content: center;
+    gap: 12px;
+    height: 100%;
+    color: #71717a;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .f__empty.is-on {
+    opacity: 0;
+  }
+
+  .f__photo-btns {
+    display: flex;
+    gap: 6px;
+  }
+
+  .f__ghost {
+    padding: 7px 10px;
+    border: 1px solid #e4e4e7;
+    border-radius: 6px;
+    color: #3f3f46;
+  }
+
+  .f__photo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+
+  .f__photo img.is-on {
+    opacity: 1;
+  }
+
+  /* ——— 3. The site's list ——— */
+  .site2 {
+    height: calc(100% - 34px);
+    padding: 0 30px;
+    background: #f5f1ea;
+    color: #2a2622;
+  }
+
+  .site2__nav {
+    display: flex;
+    gap: 22px;
+    padding: 15px 0;
+    border-bottom: 1px solid rgb(42 38 34 / 0.12);
+    font-size: 13px;
+  }
+
+  .site2__nav b {
+    margin-right: auto;
+    font: 600 17px/1 "Iowan Old Style", Palatino, Georgia, serif;
+  }
+
+  .site2__title {
+    margin: 20px 0 16px !important;
+    font: 400 34px/1 "Iowan Old Style", Palatino, Georgia, serif;
+  }
+
+  .site2__grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+
+  .site2__card {
+    position: relative;
+    margin: 0;
+    transition:
+      transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.5s ease;
+  }
+
+  .site2__card img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: 6px;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+
+  .site2__card figcaption {
+    display: grid;
+    gap: 3px;
+    margin-top: 10px;
+    font-size: 12px;
+  }
+
+  .site2__card figcaption b {
+    font: 400 18px/1.2 "Iowan Old Style", Palatino, Georgia, serif;
+  }
+
+  .site2__card figcaption span {
+    color: rgb(42 38 34 / 0.65);
+  }
+
+  .site2__card em {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    background: var(--brand-vermilion);
+    color: #fff;
+    font: 600 12px/1.4 var(--font);
+  }
+
+  .site2__card--new {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+
+  .film.is-added .site2__card--new {
+    opacity: 1;
+    transform: none;
+  }
+
+  .film.is-hover .site2__card--new img {
+    transform: scale(1.03);
+  }
+
+  /* ——— 4. Its page ——— */
+  .page2 {
+    height: calc(100% - 34px);
+    background: #f5f1ea;
+    color: #2a2622;
+  }
+
+  .page2 img {
+    display: block;
+    width: 100%;
+    height: 290px;
+    object-fit: cover;
+  }
+
+  .page2__text {
+    padding: 22px 36px;
+  }
+
+  .page2__kicker {
+    margin-bottom: 8px !important;
+    color: #b8573b;
+    font: 600 12px/1 var(--font);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .page2__title {
+    margin-bottom: 10px !important;
+    font: 400 46px/1 "Iowan Old Style", Palatino, Georgia, serif;
+  }
+
+  .page2__lead {
+    color: rgb(42 38 34 / 0.75);
+    font-size: 17px;
+  }
+
+  /* ——— The client's cursor, with its name ——— */
+  .cursor {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 5;
+    opacity: 0;
+    transition:
+      transform 0.75s cubic-bezier(0.45, 0, 0.2, 1),
+      opacity 0.3s ease;
+    pointer-events: none;
+  }
+
+  .cursor svg {
+    display: block;
+    filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.3));
+  }
+
+  .cursor em {
+    position: absolute;
+    top: 20px;
+    left: 16px;
+    padding: 3px 9px;
+    border-radius: 0 6px 6px 6px;
+    background: var(--hot-gradient);
+    color: #fff;
+    font: 600 12px/1.3 var(--font);
+    font-style: normal;
+    white-space: nowrap;
+  }
+
+  .cursor.is-on {
+    opacity: 1;
+  }
+
+  .cursor.is-click svg path {
+    fill: var(--brand-vermilion);
+  }
+
+  @media (max-width: 700px) {
+    .film__caption {
+      font-size: 0.95rem;
     }
   }
 </style>
