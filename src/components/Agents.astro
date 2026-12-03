@@ -1,303 +1,259 @@
 ---
-import { Link, Text } from "@brimsites/brimjs/components";
+import { Link, Text, Video } from "@brimsites/brimjs/components";
 
-/** The site's MCP: what an agent is asked, the tools it calls, and every tool there is. */
-const asks = [
-  {
-    key: "project",
-    tab: "Add a project",
-    ask: "Add the Lisbon flat as a project, with the six photos I attached. Keep it private until I look.",
-    calls: [
-      ["brim_site", "Project: client, year, photo, gallery, story"],
-      ["brim_upload_image", "6 pictures added to the library"],
-      ["brim_create_item", "Lisbon flat, private"],
-    ],
-    done: "Lisbon flat is ready as a private project. Publish it from the editor when you like it.",
-  },
-  {
-    key: "film",
-    tab: "Upload a film",
-    ask: "Put the studio film on the About page, above the team.",
-    calls: [
-      ["brim_start_video_upload", "A place on the video host to send the file to"],
-      ["brim_video_status", "Ready, with its poster"],
-      ["brim_set_element", "about-film now plays it"],
-    ],
-    done: "The film is live on the About page. I sent it straight to your video host.",
-  },
-  {
-    key: "romanian",
-    tab: "Translate an article",
-    ask: "Translate the spring article into Romanian.",
-    calls: [
-      ["brim_list_items", "spring, in English"],
-      ["brim_translate_item", "primavara, private, linked to spring"],
-    ],
-    done: "The Romanian article is a private draft, linked to the English one.",
-  },
-  {
-    key: "undo",
-    tab: "Take it back",
-    ask: "The price list changed yesterday and it is wrong. Put the old one back.",
-    calls: [
-      ["brim_list_history", "Price list, changed yesterday at 16:20"],
-      ["brim_restore_history", "The version from before"],
-    ],
-    done: "The old prices are live again. This can be taken back too.",
-  },
+/**
+ * The site's MCP from the client's side: after the handover, the owner connects ChatGPT or Claude on their phone and
+ * asks for changes in plain words. A real recording on the left, the four steps it goes through on the right.
+ */
+const steps = [
+  [
+    "Connect it once",
+    "In ChatGPT or Claude, the owner adds the site's address with /admin/mcp, signs in with the account they already have on the site and allows it.",
+  ],
+  [
+    "Then just ask",
+    "“Add fries with garlic sauce, £4.50, at the top of the menu”, with a photo from the phone. The app fills in the item the way your content type asks for it.",
+  ],
+  [
+    "Nothing goes live on its own",
+    "Every change waits as a draft. One tap opens the editor on the page, so they see it exactly as visitors will.",
+  ],
+  [
+    "Say publish, or take it back",
+    "“Looks good, publish it” puts it live. Each change is in the site's History, with who made it, and can be undone.",
+  ],
 ];
-
-const tools = {
-  "Pages": ["brim_site", "brim_read_page", "brim_page_content", "brim_update_page", "brim_list_page_templates", "brim_create_page", "brim_move_page", "brim_delete_page"],
-  "Elements": ["brim_set_text", "brim_set_element", "brim_reset_element", "brim_block_schema"],
-  "Items": ["brim_list_items", "brim_create_item", "brim_update_item", "brim_delete_item", "brim_translate_item", "brim_reorder_items"],
-  "Pictures and video": ["brim_list_media", "brim_upload_image", "brim_start_video_upload", "brim_video_status", "brim_list_videos"],
-  "The site": ["brim_site_settings", "brim_set_site_settings", "brim_list_redirects", "brim_set_redirects", "brim_list_form_responses", "brim_list_history", "brim_restore_history"],
-};
 ---
 
 <section class="section agents" data-tone="dark" id="agents">
-  <div class="container">
-    <div class="head">
-      <Text nodeId="agents-title" as="h2">
-        Your agent can come back to work, too.
-      </Text>
-      <div>
-        <Text nodeId="agents-lead" class="lead">
-          Every Brim site serves its own MCP at /admin/mcp. Claude, Codex or Cursor change content there with a role and
-          a history, never by touching the code or the database.
-        </Text>
-        <Link nodeId="agents-link" href="/docs/mcp" class="agents__link">Connect an agent</Link>
-      </div>
-    </div>
-
-    <div class="agents__stage" data-asks>
-      <div class="agents__tabs" role="tablist" aria-label="Things to ask an agent">
-        {asks.map((item, i) => (
-          <button type="button" role="tab" id={`ask-tab-${item.key}`} aria-controls={`ask-${item.key}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>
-            {item.tab}
-          </button>
-        ))}
-      </div>
-      {asks.map((item, i) => (
-        <div class="agents__panel" role="tabpanel" id={`ask-${item.key}`} aria-labelledby={`ask-tab-${item.key}`} hidden={i !== 0}>
-          <p class="agents__ask">{item.ask}</p>
-          <ol class="agents__calls">
-            {item.calls.map(([tool, result], n) => (
-              <li style={`--n:${n}`}>
-                <code>{tool}</code>
-                <span>{result}</span>
-              </li>
-            ))}
-          </ol>
-          <p class="agents__done" style={`--n:${item.calls.length}`}>{item.done}</p>
-        </div>
-      ))}
-    </div>
-
-    <div class="agents__tools">
-      <Text nodeId="agents-tools-title" as="h3">
-        All 30 tools it gets
-      </Text>
-      <div class="agents__groups">
-        {Object.entries(tools).map(([group, names]) => (
-          <div>
-            <p>{group}</p>
-            <ul>
-              {names.map((name) => (
-                <li>
-                  <code>{name}</code>
-                </li>
-              ))}
-            </ul>
+  <div class="container agents__grid">
+    <div class="agents__phone">
+      <div class="agents__device">
+        <div class="agents__screen">
+          <div class="agents__rec">
+            <Video nodeId="agents-video" url="/videos/client-phone.mp4" posterUrl="/videos/client-phone.jpg" autoplay loop muted controls={false} />
+            <span class="agents__island" aria-hidden="true"></span>
           </div>
-        ))}
+          <span class="agents__home" aria-hidden="true"></span>
+        </div>
       </div>
+    </div>
+
+    <div class="agents__text">
+      <p class="eyebrow"><Text nodeId="agents-eyebrow" as="span">After the handover</Text></p>
+      <Text nodeId="agents-title" as="h2">
+        Your client can just ask.
+      </Text>
+      <Text nodeId="agents-lead" class="lead">
+        Every Brim site serves its own MCP. The owner connects the AI app they already use and changes the site in plain
+        words, with their own role and a history, and never near your code.
+      </Text>
+
+      <ol class="agents__steps">
+        {steps.map(([title, text], i) => (
+          <li>
+            <span class="agents__n" aria-hidden="true">{i + 1}</span>
+            <div>
+              <Text nodeId={`agents-step-${i + 1}-title`} as="h3">{title}</Text>
+              <Text nodeId={`agents-step-${i + 1}-text`} class="agents__step-text">{text}</Text>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <p class="agents__dev">
+        <Text nodeId="agents-dev" as="span">Claude Code, Codex and Cursor connect the same way, for you.</Text>
+        <Link nodeId="agents-link" href="/docs/mcp" class="agents__link">Connect an agent</Link>
+      </p>
     </div>
   </div>
 </section>
 
-<script>
-  for (const root of document.querySelectorAll<HTMLElement>("[data-asks]")) {
-    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-    const select = (tab: HTMLButtonElement) => {
-      for (const other of tabs) {
-        const on = other === tab;
-        other.setAttribute("aria-selected", String(on));
-        other.tabIndex = on ? 0 : -1;
-        root.querySelector<HTMLElement>(`#${other.getAttribute("aria-controls")}`)!.hidden = !on;
-      }
-    };
-    tabs.forEach((tab, i) => {
-      tab.addEventListener("click", () => {
-        root.dataset.used = "";
-        select(tab);
-      });
-      tab.addEventListener("keydown", (event) => {
-        const by = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
-        if (!by) return;
-        event.preventDefault();
-        const next = tabs[(i + by + tabs.length) % tabs.length];
-        root.dataset.used = "";
-        next.focus();
-        select(next);
-      });
-    });
-  }
-</script>
-
 <style>
-  .agents :global(.agents__link) {
-    display: inline-block;
-    margin-top: 1rem;
-    color: var(--brand-gold);
-    text-underline-offset: 0.25em;
-  }
-
-  .agents__stage {
+  .agents__grid {
     display: grid;
-    grid-template-columns: minmax(12rem, 0.36fr) minmax(0, 1fr);
-    gap: clamp(1.5rem, 4vw, 4rem);
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(2.5rem, 7vw, 7rem);
+    align-items: center;
   }
 
-  .agents__tabs {
+  .agents__phone {
     display: flex;
-    flex-direction: column;
-    align-items: stretch;
+    justify-content: center;
   }
 
-  .agents__tabs button {
-    padding: 0.85rem 1rem;
-    border: 0;
+  /*
+   * A phone drawn around the recording: a graphite body with a lighter metal rim, so its outline shows on the dark
+   * section. The island and the home bar are drawn over the recording, which fills the screen.
+   */
+  .agents__device {
+    position: relative;
+    width: min(100%, 21rem);
+    padding: 0.6rem;
+    border-radius: 3rem;
+    background: linear-gradient(160deg, #3b3b40, #1c1c1f 45%, #2a2a2e);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.18),
+      inset 0 0 0 3px #111113,
+      0 0 0 1px #5a5a61,
+      0 40px 80px -30px rgb(0 0 0 / 0.95);
+  }
+
+  /* The side buttons. */
+  .agents__device::before,
+  .agents__device::after {
+    content: "";
+    position: absolute;
+    width: 3px;
+    border-radius: 2px;
+    background: #4a4a50;
+  }
+
+  .agents__device::before {
+    left: -3px;
+    top: 7rem;
+    height: 3.2rem;
+  }
+
+  .agents__device::after {
+    right: -3px;
+    top: 9rem;
+    height: 4.5rem;
+  }
+
+  .agents__screen {
+    position: relative;
+    overflow: hidden;
+    /* Sizes below follow an iPhone's own, as shares of the screen's width (cqw). */
+    container-type: inline-size;
+    border-radius: 2.45rem;
+    background: #fff;
+  }
+
+  .agents__rec {
+    position: relative;
+  }
+
+  /*
+   * The video file itself is a little taller than the recording: its top and bottom rows are stretched (30 and 44
+   * pixels of 1034), so the screen has no seam. The island is centred on the recording's status bar, 4.26% down.
+   */
+  .agents__island {
+    position: absolute;
+    top: calc(4.26% - 4.6cqw);
+    left: 50%;
+    width: 31cqw;
+    height: 9.2cqw;
+    border-radius: 1rem;
+    background: #0b0b0c;
+    transform: translateX(-50%);
+  }
+
+  .agents__home {
+    position: absolute;
+    bottom: 2.6cqw;
+    left: 50%;
+    width: 36cqw;
+    height: 0.3rem;
+    border-radius: 1rem;
+    background: #141416;
+    transform: translateX(-50%);
+  }
+
+  /* Brim's video box is 16:9 by default; here it is upright, as the file (540 by 1034). */
+  .agents__screen :global(.brim-video) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 540 / 1034;
+  }
+
+  .agents__screen :global(video),
+  .agents__screen :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: #fff;
+  }
+
+  .agents__text :global(h2) {
+    margin: 0 0 1.25rem;
+  }
+
+  .agents__text :global(.lead) {
+    margin: 0;
+  }
+
+  .agents__steps {
+    display: grid;
+    gap: 0;
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .agents__steps li {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1.1rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .agents__n {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
     border-radius: 0.4rem;
-    background: none;
-    color: var(--ink-2);
-    font: 500 1.1rem/1.2 var(--font);
-    text-align: left;
-    cursor: pointer;
+    background: var(--night-2);
+    color: var(--brand-gold);
+    font: 600 0.95rem/1 var(--mono);
   }
 
-  .agents__tabs button:hover {
-    color: var(--ink);
-  }
-
-  .agents__tabs button[aria-selected="true"] {
+  .agents__steps li:first-child .agents__n {
     background: var(--brand-gold);
     color: #141416;
   }
 
-  .agents__panel {
-    min-height: 25rem;
+  .agents__steps :global(h3) {
+    margin: 0.2rem 0 0.35rem;
+    font-size: 1.15rem;
+    line-height: 1.3;
   }
 
-  .agents__ask {
-    max-width: 46rem;
-    margin: 0 0 2rem;
-    font-family: var(--display);
-    font-size: clamp(1.4rem, 2.6vw, 2.2rem);
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-    text-wrap: balance;
+  .agents__steps :global(.agents__step-text) {
+    margin: 0;
+    color: var(--ink-2);
+    line-height: 1.55;
   }
 
-  .agents__calls {
-    display: grid;
-    margin: 0 0 1.75rem;
-    padding: 0;
-    list-style: none;
-  }
-
-  .agents__calls li {
-    display: grid;
-    grid-template-columns: minmax(0, 15.5rem) minmax(0, 1fr);
-    gap: 0.25rem 1.5rem;
-    padding: 0.95rem 0;
+  .agents__dev {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 1rem;
+    margin: 1.5rem 0 0;
+    padding-top: 1.25rem;
     border-top: 1px solid var(--line);
-  }
-
-  .agents__calls code {
-    color: var(--brand-gold);
+    color: var(--ink-2);
     font-size: 0.95rem;
   }
 
-  .agents__calls span {
-    color: var(--ink-2);
+  .agents :global(.agents__link) {
+    color: var(--brand-gold);
+    font-weight: 500;
+    text-underline-offset: 0.25em;
   }
 
-  .agents__done {
-    max-width: 42rem;
-    margin: 0;
-    font-size: 1.15rem;
-  }
-
-  /* Plays only in answer to a tab, one call after the other. */
-  @media (prefers-reduced-motion: no-preference) {
-    [data-used] .agents__calls li,
-    [data-used] .agents__done {
-      animation: call 0.35s calc(var(--n) * 0.28s + 0.1s) backwards ease-out;
-    }
-
-    @keyframes call {
-      from {
-        opacity: 0;
-        translate: -0.6rem 0;
-      }
-    }
-  }
-
-  .agents__tools {
-    margin-top: clamp(3rem, 6vw, 5rem);
-    padding-top: 2rem;
-    border-top: 1px solid var(--line);
-  }
-
-  .agents__groups {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 1.5rem;
-    margin-top: 1.5rem;
-  }
-
-  .agents__groups p {
-    margin: 0 0 0.6rem;
-    font-weight: 600;
-  }
-
-  .agents__groups ul {
-    display: grid;
-    gap: 0.15rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .agents__groups code {
-    font-size: 0.8rem;
-    color: var(--ink-2);
-    overflow-wrap: anywhere;
-  }
-
-  @media (max-width: 1000px) {
-    .agents__groups {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (max-width: 760px) {
-    .agents__stage,
-    .agents__calls li {
+  @media (max-width: 900px) {
+    .agents__grid {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .agents__tabs {
-      flex-direction: row;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-
-    .agents__tabs button {
-      flex: none;
-      font-size: 1rem;
+    .agents__device {
+      width: min(100%, 18rem);
     }
   }
 </style>
