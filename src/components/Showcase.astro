@@ -1,0 +1,255 @@
+---
+import { Link, Text } from "@brimsites/brimjs/components";
+
+/** Real client sites made with Brim.js, each with the short story of its move from WordPress. */
+const sites = [
+  {
+    id: "codeso",
+    name: "Codeso",
+    url: "https://codeso.brimsites.com/en/",
+    address: "codeso.brimsites.com",
+    image: "/images/showcase/codeso.webp",
+    kind: "Tiles, natural stone and bathrooms",
+    story:
+      "Codeso sells tiles, stone and bathroom fittings from European makers. Their WordPress site was hard to keep up to date, so the catalogue moved to Brim.js: products, collections and the year's trends are now content the team fills in from a form, in Romanian and English, while the design stays exactly as it was built.",
+    edits: ["Products", "Collections", "Trends", "Blog"],
+  },
+  {
+    id: "cozy",
+    name: "Cozy Homes",
+    url: "https://cozyhomes.ro",
+    address: "cozyhomes.ro",
+    image: "/images/showcase/cozyhomes.webp",
+    kind: "Interior design, Bucharest",
+    story:
+      "Mădălina Plugaru designs homes in Bucharest and Ilfov. Her site left WordPress for Brim.js, and now she adds each finished project with its photos, writes on her blog and changes any text right on the page herself. No developer to call, and nothing she can break.",
+    edits: ["Projects", "Blog", "Texts and photos"],
+  },
+];
+---
+
+<section class="section showcase" id="showcase">
+  <div class="container">
+    <div class="head">
+      <div>
+        <p class="eyebrow"><Text nodeId="showcase-eyebrow" as="span">Made with Brim.js</Text></p>
+        <Text nodeId="showcase-title" as="h2">
+          Two sites that left WordPress.
+        </Text>
+      </div>
+      <Text nodeId="showcase-lead" class="lead">
+        Real businesses, rebuilt in Brim.js and handed over. Their owners open the page, change only what needs
+        changing and save. There was nothing new to learn.
+      </Text>
+    </div>
+
+    <div class="showcase__grid">
+      {sites.map((site) => (
+        <article class="showcase__site">
+          <a class="showcase__window" href={site.url} target="_blank" rel="noopener" aria-label={`Open ${site.name}`}>
+            <span class="showcase__bar" aria-hidden="true">
+              <i></i><i></i><i></i>
+              <span>{site.address}</span>
+            </span>
+            <img src={site.image} alt={`The home page of ${site.name}`} width="800" height="500" loading="lazy" />
+          </a>
+          <div class="showcase__text">
+            <p class="showcase__kind"><Text nodeId={`showcase-${site.id}-kind`} as="span">{site.kind}</Text></p>
+            <Text nodeId={`showcase-${site.id}-name`} as="h3">{site.name}</Text>
+            <Text nodeId={`showcase-${site.id}-story`} class="showcase__story">{site.story}</Text>
+            <p class="showcase__edits">
+              <span class="showcase__edits-label">The owner edits</span>
+              {site.edits.map((edit) => <span class="showcase__chip">{edit}</span>)}
+            </p>
+            <a class="showcase__visit" href={site.url} target="_blank" rel="noopener">Visit {site.address} →</a>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="showcase__ask">
+      <div>
+        <Text nodeId="showcase-ask-title" as="h3">
+          Built something with Brim.js?
+        </Text>
+        <Text nodeId="showcase-ask-text" class="muted">
+          Send us the link and a few words about it. If we show it here, we will set you up with a discount on
+          Brimsites hosting.
+        </Text>
+      </div>
+      <Link nodeId="showcase-ask-link" href="mailto:contact@brimsites.com?subject=My%20Brim.js%20site" class="btn btn--accent">
+        Email us your site
+      </Link>
+    </div>
+  </div>
+</section>
+
+<style>
+  .showcase__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .showcase__site {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .showcase__window {
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: #fff;
+    box-shadow: 0 30px 60px -45px rgb(20 20 22 / 0.45);
+    transition:
+      transform 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+
+  .showcase__window:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 40px 70px -45px rgb(201 48 15 / 0.45);
+  }
+
+  .showcase__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.6rem 0.85rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper-2);
+  }
+
+  .showcase__bar i {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--line);
+  }
+
+  .showcase__bar i:first-child {
+    background: var(--brand-gold);
+  }
+
+  .showcase__bar span {
+    margin-inline: auto;
+    padding: 0.2rem 0.9rem;
+    border-radius: 1rem;
+    background: #fff;
+    color: var(--ink-2);
+    font: 500 0.78rem/1.3 var(--mono);
+  }
+
+  .showcase__window img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 8 / 5;
+    object-fit: cover;
+  }
+
+  .showcase__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .showcase__text > :global(*) {
+    margin: 0;
+  }
+
+  .showcase__kind {
+    color: var(--accent-text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .showcase__text :global(h3) {
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    line-height: 1.1;
+  }
+
+  .showcase__text :global(.showcase__story) {
+    max-width: 36rem;
+    color: var(--ink-2);
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+
+  .showcase__edits {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.25rem !important;
+  }
+
+  .showcase__edits-label {
+    margin-right: 0.3rem;
+    color: var(--ink-2);
+    font-size: 0.85rem;
+  }
+
+  .showcase__chip {
+    padding: 0.2rem 0.6rem;
+    border-radius: 1rem;
+    background: var(--tint);
+    color: var(--accent-text);
+    font-size: 0.82rem;
+    font-weight: 500;
+  }
+
+  .showcase__visit {
+    align-self: flex-start;
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--brand-orange);
+    text-underline-offset: 0.25em;
+  }
+
+  /* The invitation: a white card inside the brand's gradient edge. */
+  .showcase__ask {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem 3rem;
+    margin-top: clamp(3rem, 6vw, 5rem);
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    border: 2px solid transparent;
+    border-radius: 1rem;
+    background:
+      linear-gradient(#fff, #fff) padding-box,
+      var(--brand-gradient) border-box;
+  }
+
+  .showcase__ask :global(h3) {
+    margin: 0 0 0.4rem;
+    font-size: clamp(1.3rem, 2vw, 1.6rem);
+  }
+
+  .showcase__ask :global(p) {
+    max-width: 40rem;
+    margin: 0;
+  }
+
+  .showcase__ask :global(.btn) {
+    flex: none;
+  }
+
+  @media (max-width: 860px) {
+    .showcase__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .showcase__ask {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>
