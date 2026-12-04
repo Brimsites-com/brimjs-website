@@ -1,6 +1,5 @@
 ---
 import { Link, Text } from "@brimsites/brimjs/components";
-import Logo from "./Logo.astro";
 import QuickStart from "./QuickStart.astro";
 
 /**
@@ -11,10 +10,12 @@ import QuickStart from "./QuickStart.astro";
 
 <section class="hero" id="start">
   <div class="container">
-    <p class="hero__kicker">
-      <Logo />
-      <Text nodeId="home-kicker-2" as="span">A visual CMS built into Astro · for agencies and freelancers</Text>
-    </p>
+    <div class="hero__kicker">
+      <img class="hero__brim" src="/images/mr-brim.svg" alt="Mr Brim" width="104" height="102" />
+      <p class="hero__bubble">
+        <Text nodeId="home-kicker-2" as="span">A visual CMS built into Astro · for agencies and freelancers</Text>
+      </p>
+    </div>
     <div class="hero__title-wrap" data-tryedit>
       <Text nodeId="home-title-2" as="h1" class="hero__title">
         Your AI builds the website.<br />Your client edits it.
@@ -88,27 +89,65 @@ import QuickStart from "./QuickStart.astro";
     padding-top: clamp(2.5rem, 7vh, 4.5rem);
   }
 
-  /* What it is, beside the pixel B: the brand's colours open the page. */
+  /* What it is, said by Mr Brim: he points at a speech pill. */
   .hero__kicker {
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    margin: 0 0 clamp(1rem, 2vw, 1.5rem);
+    margin: 0 0 clamp(0.75rem, 1.5vw, 1.25rem);
+  }
+
+  .hero__brim {
+    flex: none;
+    width: clamp(80px, 7.2vw, 104px);
+    height: auto;
+  }
+
+  .hero__bubble {
+    position: relative;
+    margin: 0 0 1.9rem;
+    padding: 0.85rem 1.5rem;
+    border: 1.5px solid var(--line, #e7e2da);
+    border-radius: 999px;
+    background: #fff;
     font-weight: 600;
-    font-size: clamp(1rem, 1.4vw, 1.15rem);
+    font-size: clamp(1.02rem, 1.45vw, 1.2rem);
+    line-height: 1.35;
+    box-shadow: 0 6px 18px -10px rgba(27, 20, 16, 0.18);
+    transform-origin: 0 75%;
+    animation: hero-say 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.35s both;
   }
 
-  .hero__kicker :global(svg) {
-    width: 18px;
-    height: 24px;
+  /* He says it: the pill pops out from his hand a moment after the page opens. */
+  @keyframes hero-say {
+    from {
+      opacity: 0;
+      transform: translateX(-0.6rem) scale(0.6);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
   }
 
-  .hero__kicker::after {
+  @media (prefers-reduced-motion: reduce) {
+    .hero__bubble {
+      animation: none;
+    }
+  }
+
+  /* The pill's tail, towards his hand. */
+  .hero__bubble::before {
     content: "";
-    width: 4.5rem;
-    height: 0.4rem;
-    margin-left: 0.25rem;
-    background: linear-gradient(90deg, var(--brand-gold) 0 25%, var(--brand-orange) 0 50%, var(--brand-vermilion) 0 75%, var(--brand-red) 0);
+    position: absolute;
+    left: -0.5rem;
+    bottom: 0.8rem;
+    width: 0.95rem;
+    height: 0.95rem;
+    border-left: 1.5px solid var(--line, #e7e2da);
+    border-bottom: 1.5px solid var(--line, #e7e2da);
+    background: #fff;
+    transform: rotate(45deg) skew(8deg, 8deg);
   }
 
   .hero__title-wrap {
@@ -304,19 +343,16 @@ import QuickStart from "./QuickStart.astro";
       font-size: 9.2vw;
     }
 
-    /* Two lines on a phone: the B stays by the first, and the colour bar would only crowd them. */
-    .hero__kicker {
-      align-items: flex-start;
+    /* Two lines on a phone: the pill rounds less, so it still reads as a bubble. */
+    .hero__brim {
+      width: 64px;
+    }
+
+    .hero__bubble {
+      margin-bottom: 1.1rem;
+      padding: 0.6rem 0.95rem;
+      border-radius: 1.1rem;
       font-size: 0.95rem;
-    }
-
-    .hero__kicker :global(svg) {
-      flex: none;
-      margin-top: 0.1rem;
-    }
-
-    .hero__kicker::after {
-      display: none;
     }
   }
 
