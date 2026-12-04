@@ -85,7 +85,7 @@ import QuickStart from "./QuickStart.astro";
 <style>
   .hero {
     overflow: clip;
-    padding-top: clamp(1rem, 2.5vh, 2rem);
+    padding-top: clamp(2.5rem, 7vh, 4.5rem);
   }
 
   /* What it is, beside the pixel B: the brand's colours open the page. */
@@ -93,7 +93,7 @@ import QuickStart from "./QuickStart.astro";
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    margin: 0 0 0.6rem;
+    margin: 0 0 clamp(1rem, 2vw, 1.5rem);
     font-weight: 600;
     font-size: clamp(1rem, 1.4vw, 1.15rem);
   }
@@ -188,9 +188,9 @@ import QuickStart from "./QuickStart.astro";
   .hero__row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 2rem clamp(2rem, 6vw, 6rem);
+    gap: 1.75rem clamp(2rem, 6vw, 6rem);
     align-items: start;
-    margin-top: clamp(1.5rem, 3vw, 2.5rem);
+    margin-top: clamp(2rem, 4.5vw, 3.75rem);
   }
 
   .hero :global(.hero__lead) {
@@ -203,7 +203,7 @@ import QuickStart from "./QuickStart.astro";
     grid-row: 2;
     display: block;
     max-width: 36rem;
-    margin-top: -0.5rem;
+    margin-top: 0.25rem;
     color: var(--ink-2);
     font-size: 0.95rem;
     text-decoration: none;
@@ -239,7 +239,7 @@ import QuickStart from "./QuickStart.astro";
     flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem 1.25rem;
-    margin-top: 1.1rem;
+    margin-top: 1.5rem;
   }
 
   .hero :global(.hero__see)::after {
@@ -250,8 +250,8 @@ import QuickStart from "./QuickStart.astro";
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.75rem clamp(1rem, 3vw, 2.5rem);
-    margin: clamp(2rem, 4vw, 3rem) 0 0;
-    padding: 1.1rem 0 0;
+    margin: clamp(2.75rem, 5.5vw, 4.5rem) 0 0;
+    padding: 1.5rem 0 0;
     border-top: 1px solid var(--line, rgba(0, 0, 0, 0.1));
     list-style: none;
     color: var(--ink-2);
