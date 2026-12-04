@@ -23,8 +23,9 @@ const release = await latestRelease();
     </div>
     <div class="hero__row">
       <Text nodeId="home-lead" class="lead hero__lead">
-        For developers who build websites for clients who want to edit them themselves. AI writes any design in real
-        code, and your client changes every word, picture and button right on the page. Built on Astro.
+        An Astro framework with the CMS built in, for agencies whose clients want to edit their own site.
+        You or your AI agent write any design in real code, and your client changes every word, picture and button right
+        on the page.
       </Text>
       <a class="hero__proof" href="#showcase">
         <Text nodeId="home-proof" as="span">In production: Codeso moved 1,400+ products off WordPress and edits them itself.</Text><span aria-hidden="true">&nbsp;→</span>
@@ -34,6 +35,12 @@ const release = await latestRelease();
         <Link nodeId="home-deploy" href="https://brimsites.com" class="hero__deploy">
           Put it online with Brimsites, the hosting made for Brim.js
         </Link>
+        <ul class="hero__facts">
+          <li><Text nodeId="home-fact-package" as="span">One npm package</Text></li>
+          <li><Text nodeId="home-fact-host" as="span">Runs on your own server or on Brimsites</Text></li>
+          <li><Text nodeId="home-fact-data" as="span">Code in git, content in SQLite</Text></li>
+          <li><a href="/docs/license"><Text nodeId="home-fact-license" as="span">Source available</Text></a></li>
+        </ul>
       </div>
     </div>
   </div>
@@ -236,6 +243,43 @@ const release = await latestRelease();
     font-size: 0.95rem;
     color: var(--accent-text);
     text-underline-offset: 0.25em;
+  }
+
+  .hero__facts {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    gap: 0.35rem 1.5rem;
+    width: fit-content;
+    margin: 1.1rem 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--ink-2);
+    font-size: 0.875rem;
+  }
+
+  .hero__facts li::before {
+    content: "";
+    display: inline-block;
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-right: 0.55rem;
+    background: var(--brand-gold);
+    vertical-align: 0.1em;
+  }
+
+  @media (max-width: 560px) {
+    .hero__facts {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .hero__facts a {
+    color: inherit;
+    text-underline-offset: 0.25em;
+  }
+
+  .hero__facts a:hover {
+    color: var(--ink);
   }
 
   .hero__vessel {
