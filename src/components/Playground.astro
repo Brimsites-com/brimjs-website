@@ -31,19 +31,34 @@ const pictures = [
   { src: "/images/play/poppies.webp", alt: "White poppies in a glass vase" },
 ];
 const rows = ["hero-title", "hero-lead", "hero-cta", "hero-photo"];
+
+interface Props {
+  /** Right under the hero, as part of the first screen: a one-line hint above the editor, the heading after it. */
+  first?: boolean;
+}
+
+const { first = false } = Astro.props;
 ---
 
-<section class="section play" id="try">
+<section class:list={["section play", first && "play--first"]} id="try">
   <div class="container">
-    <div class="head">
-      <Text nodeId="play-title" as="h2">
-        The code stays yours. The words become theirs.
-      </Text>
-      <Text nodeId="play-lead" class="lead">
-        Give an element a nodeId and it can be edited. What the owner saves lives in SQLite under that name, and your
-        source files are never rewritten. Try it on this page.
-      </Text>
-    </div>
+    {!first && (
+      <div class="head">
+        <Text nodeId="play-title" as="h2">
+          The code stays yours. The words become theirs.
+        </Text>
+        <Text nodeId="play-lead" class="lead">
+          Give an element a nodeId and it can be edited. What the owner saves lives in SQLite under that name, and your
+          source files are never rewritten. Try it on this page.
+        </Text>
+      </div>
+    )}
+    {first && (
+      <p class="play__hint">
+        <span class="play__hint-dot" aria-hidden="true"></span>
+        <Text nodeId="play-hint" as="span">Try it: this is the editor your client gets. Click a text on the florist's page and type, or click the picture.</Text>
+      </p>
+    )}
 
     <div class="play__app" data-play data-pictures={JSON.stringify(pictures)}>
       <!-- The editor's own bar. -->
@@ -145,6 +160,17 @@ const rows = ["hero-title", "hero-lead", "hero-cta", "hero-photo"];
         </div>
       </div>
     </div>
+    {first && (
+      <div class="head play__after">
+        <Text nodeId="play-title" as="h2">
+          The code stays yours. The words become theirs.
+        </Text>
+        <Text nodeId="play-lead" class="lead">
+          Give an element a nodeId and it can be edited. What the owner saves lives in SQLite under that name, and your
+          source files are never rewritten.
+        </Text>
+      </div>
+    )}
   </div>
 </section>
 
@@ -332,6 +358,35 @@ const rows = ["hero-title", "hero-lead", "hero-cta", "hero-photo"];
 </script>
 
 <style>
+  /* Under the hero: the editor comes up into the first screen, its explanation follows it. */
+  .play--first {
+    padding-top: clamp(1.75rem, 3.5vw, 2.75rem);
+    /* "See how it works" lands with the hint in sight, below the sticky header. */
+    scroll-margin-top: 2.5rem;
+  }
+
+  .play__hint {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    margin: 0 0 0.9rem;
+    color: var(--ink-2);
+    font-size: 0.95rem;
+  }
+
+  .play__hint-dot {
+    flex: none;
+    width: 0.55rem;
+    height: 0.55rem;
+    background: var(--brand-vermilion);
+    box-shadow: 0.55rem 0 0 var(--brand-gold);
+    margin: 0.5em 0.55rem 0 0;
+  }
+
+  .play__after {
+    margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+  }
+
   /* The editor: a white window with the brand's colour along its top edge. */
   .play__app {
     position: relative;

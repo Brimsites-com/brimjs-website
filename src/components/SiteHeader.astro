@@ -2,12 +2,9 @@
 import type { NavbarValue } from "@brimsites/brimjs";
 import { Link, Navbar } from "@brimsites/brimjs/components";
 import Logo from "./Logo.astro";
-import { REPO } from "../lib/github.ts";
-import { formatStars, stars } from "../lib/stars.ts";
 import { BRIMSITES, GITHUB, SITE_NAME, pages } from "./navigation.ts";
 
 const here = Astro.url.pathname;
-const starCount = await stars();
 const isGithub = (href: string) => href.replace(/\/+$/, "") === GITHUB;
 // The Navbar primitive holds the name and links; the markup and the styling are the site's own.
 ---
@@ -56,20 +53,11 @@ const isGithub = (href: string) => href.replace(/\/+$/, "") === GITHUB;
               href={github.href}
               target="_blank"
               rel="noreferrer"
-              aria-label={starCount === undefined ? github.label : `${github.label}, ${starCount} stars`}
-              title={github.label}
             >
               <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" fill="currentColor">
                 <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
               </svg>
               <span class="nav__gh-label">{github.label}</span>
-              {/* The server's count, then the browser asks GitHub itself, so a page kept on the CDN still shows today's. */}
-              <span class="nav__stars" data-stars={REPO} hidden={starCount === undefined}>
-                <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" fill="currentColor">
-                  <path d="M8 .25a.75.75 0 01.67.42l1.88 3.81 4.2.61a.75.75 0 01.42 1.28l-3.04 2.96.72 4.19a.75.75 0 01-1.09.79L8 12.33l-3.76 1.98a.75.75 0 01-1.09-.79l.72-4.19L.83 6.37a.75.75 0 01.42-1.28l4.2-.61L7.33.67A.75.75 0 018 .25z" />
-                </svg>
-                <span data-stars-count>{starCount === undefined ? "" : formatStars(starCount)}</span>
-              </span>
             </a>
           )}
           <Link nodeId="navbar-deploy" scope="site" href={BRIMSITES} class="nav__deploy">
@@ -84,42 +72,6 @@ const isGithub = (href: string) => href.replace(/\/+$/, "") === GITHUB;
     );
   }}
 </Navbar>
-
-<script>
-  /**
-   * The star count from GitHub, read in the visitor's browser: the page may have been kept on the CDN for a while,
-   * the count should not. It is asked once per visit (kept in sessionStorage); when GitHub does not answer, the
-   * server's count stays.
-   */
-  const format = (count: number) =>
-    count < 1000 ? String(count) : `${(count / 1000).toFixed(count < 10000 ? 1 : 0).replace(/\.0$/, "")}k`;
-
-  async function showStars(): Promise<void> {
-    const badges = [...document.querySelectorAll<HTMLElement>("[data-stars]")];
-    if (!badges.length) return;
-    const repo = badges[0].dataset.stars!;
-    const key = `brimjs-stars:${repo}`;
-    let count = Number(sessionStorage.getItem(key)) || undefined;
-    if (count === undefined) {
-      try {
-        const response = await fetch(`https://api.github.com/repos/${repo}`, { headers: { Accept: "application/vnd.github+json" } });
-        if (!response.ok) return;
-        count = ((await response.json()) as { stargazers_count: number }).stargazers_count;
-        sessionStorage.setItem(key, String(count));
-      } catch {
-        return;
-      }
-    }
-    for (const badge of badges) {
-      badge.querySelector("[data-stars-count]")!.textContent = format(count);
-      badge.hidden = false;
-      const link = badge.closest("a");
-      if (link) link.setAttribute("aria-label", `${link.title}, ${count} stars`);
-    }
-  }
-
-  showStars();
-</script>
 
 <style>
   .nav {
@@ -193,53 +145,23 @@ const isGithub = (href: string) => href.replace(/\/+$/, "") === GITHUB;
     color: var(--ink);
   }
 
+  /* A plain link to the repository, without a star count. */
   .nav__gh {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
-    min-height: 2.25rem;
-    padding: 0 0.75rem;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    color: var(--ink);
-    line-height: 1;
+    gap: 0.4rem;
+    color: var(--ink-2);
+    font-size: 0.95rem;
     text-decoration: none;
-    transition: border-color 0.15s ease;
+    transition: color 0.15s ease;
   }
 
   .nav__gh:hover {
-    border-color: var(--ink-2);
+    color: var(--ink);
   }
 
   .nav__gh svg {
     display: block;
-  }
-
-  .nav__gh-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-
-  .nav__stars[hidden] {
-    display: none;
-  }
-
-  .nav__stars {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.2rem;
-    line-height: 1;
-    font-size: 0.85rem;
-    font-variant-numeric: tabular-nums;
-    color: var(--ink-2);
-  }
-
-  .nav__gh:hover .nav__stars {
-    color: var(--ink);
   }
 
   .nav :global(.nav__cta) {

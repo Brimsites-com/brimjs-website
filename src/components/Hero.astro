@@ -1,51 +1,46 @@
 ---
 import { Link, Text } from "@brimsites/brimjs/components";
-import { latestRelease } from "../lib/release.ts";
+import Logo from "./Logo.astro";
 import QuickStart from "./QuickStart.astro";
-import Vessel from "./Vessel.astro";
 
-const release = await latestRelease();
+/**
+ * The first screen says what Brim.js is (a visual CMS built into Astro), how it differs (no page builder, themes or
+ * plugins: AI writes the design, the client edits the page), and shows it: the editable demo follows right under it.
+ */
 ---
 
 <section class="hero" id="start">
   <div class="container">
-    {
-      release && (
-        <a class="hero__release" href="/changelog">
-          <b>{release.version}</b> {release.title}
-        </a>
-      )
-    }
+    <p class="hero__kicker">
+      <Logo />
+      <Text nodeId="home-kicker" as="span">A visual CMS built into Astro</Text>
+    </p>
     <div class="hero__title-wrap" data-tryedit>
-      <Text nodeId="home-title" as="h1" class="hero__title">
-        Your agent builds it.<br />Your client can edit it.
+      <Text nodeId="home-title-2" as="h1" class="hero__title">
+        Your AI builds the website.<br />Your client edits it.
       </Text>
     </div>
     <div class="hero__row">
-      <Text nodeId="home-lead" class="lead hero__lead">
-        An Astro framework with the CMS built in, for agencies whose clients want to edit their own site.
-        You or your AI agent write any design in real code, and your client changes every word, picture and button right
-        on the page.
+      <Text nodeId="home-lead-3" class="lead hero__lead">
+        AI made page builders unnecessary. What is left is how your client edits: right on the page, with no page
+        builder, no themes and no plugins.
       </Text>
       <a class="hero__proof" href="#showcase">
         <Text nodeId="home-proof" as="span">In production: Codeso moved 1,400+ products off WordPress and edits them itself.</Text><span aria-hidden="true">&nbsp;→</span>
       </a>
       <div class="hero__start">
         <QuickStart id="hero-start" />
-        <Link nodeId="home-deploy" href="https://brimsites.com" class="hero__deploy">
-          Put it online with Brimsites, the hosting made for Brim.js
-        </Link>
-        <ul class="hero__facts">
-          <li><Text nodeId="home-fact-package" as="span">One npm package</Text></li>
-          <li><Text nodeId="home-fact-host" as="span">Runs on your own server or on Brimsites</Text></li>
-          <li><Text nodeId="home-fact-data" as="span">Code in git, content in SQLite</Text></li>
-          <li><a href="/docs/license"><Text nodeId="home-fact-license" as="span">Source available</Text></a></li>
-        </ul>
+        <div class="hero__actions">
+          <Link nodeId="home-see" href="#try" class="btn btn--ink hero__see">See how it works</Link>
+        </div>
       </div>
     </div>
-  </div>
-  <div class="hero__vessel">
-    <Vessel />
+    <ul class="hero__facts">
+      <li><Text nodeId="home-benefit-page" as="span">Clients edit on the page: click and type</Text></li>
+      <li><Text nodeId="home-benefit-ai-2" as="span">Or they just ask ChatGPT or Claude</Text></li>
+      <li><Text nodeId="home-benefit-layout" as="span">No edit can break the layout</Text></li>
+      <li><Text nodeId="home-benefit-safe" as="span">Drafts, roles and 90 days of history</Text></li>
+    </ul>
   </div>
 </section>
 
@@ -93,25 +88,27 @@ const release = await latestRelease();
     padding-top: clamp(1rem, 2.5vh, 2rem);
   }
 
-  .hero__release {
-    display: inline-block;
-    margin-bottom: 1rem;
-    color: var(--ink-2);
-    font-size: 0.95rem;
-    text-decoration: none;
-  }
-
-  .hero__release b {
-    margin-right: 0.4rem;
-    padding: 0.2rem 0.45rem;
-    border-radius: 0.25rem;
-    background: var(--brand-gold);
-    color: var(--ink);
+  /* What it is, beside the pixel B: the brand's colours open the page. */
+  .hero__kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 0.6rem;
     font-weight: 600;
+    font-size: clamp(1rem, 1.4vw, 1.15rem);
   }
 
-  .hero__release:hover {
-    color: var(--ink);
+  .hero__kicker :global(svg) {
+    width: 18px;
+    height: 24px;
+  }
+
+  .hero__kicker::after {
+    content: "";
+    width: 4.5rem;
+    height: 0.4rem;
+    margin-left: 0.25rem;
+    background: linear-gradient(90deg, var(--brand-gold) 0 25%, var(--brand-orange) 0 50%, var(--brand-vermilion) 0 75%, var(--brand-red) 0);
   }
 
   .hero__title-wrap {
@@ -125,7 +122,7 @@ const release = await latestRelease();
 
   .hero :global(.hero__title) {
     margin: 0;
-    font-size: clamp(2.5rem, 6.9vw, 6.6rem);
+    font-size: clamp(2.5rem, 6vw, 5.6rem);
     line-height: 0.98;
     text-wrap: wrap;
     outline: none;
@@ -191,7 +188,7 @@ const release = await latestRelease();
   .hero__row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 1.75rem clamp(2rem, 6vw, 6rem);
+    gap: 2rem clamp(2rem, 6vw, 6rem);
     align-items: start;
     margin-top: clamp(1.5rem, 3vw, 2.5rem);
   }
@@ -206,7 +203,7 @@ const release = await latestRelease();
     grid-row: 2;
     display: block;
     max-width: 36rem;
-    margin-top: -0.75rem;
+    margin-top: -0.5rem;
     color: var(--ink-2);
     font-size: 0.95rem;
     text-decoration: none;
@@ -237,21 +234,25 @@ const release = await latestRelease();
     display: none;
   }
 
-  .hero :global(.hero__deploy) {
-    display: inline-block;
-    margin-top: 0.9rem;
-    font-size: 0.95rem;
-    color: var(--accent-text);
-    text-underline-offset: 0.25em;
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    margin-top: 1.1rem;
+  }
+
+  .hero :global(.hero__see)::after {
+    content: "↓";
   }
 
   .hero__facts {
     display: grid;
-    grid-template-columns: repeat(2, auto);
-    gap: 0.35rem 1.5rem;
-    width: fit-content;
-    margin: 1.1rem 0 0;
-    padding: 0;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem clamp(1rem, 3vw, 2.5rem);
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+    padding: 1.1rem 0 0;
+    border-top: 1px solid var(--line, rgba(0, 0, 0, 0.1));
     list-style: none;
     color: var(--ink-2);
     font-size: 0.875rem;
@@ -265,6 +266,21 @@ const release = await latestRelease();
     margin-right: 0.55rem;
     background: var(--brand-gold);
     vertical-align: 0.1em;
+  }
+
+  .hero__facts li {
+    display: flex;
+    align-items: baseline;
+  }
+
+  .hero__facts li::before {
+    flex: none;
+  }
+
+  @media (max-width: 860px) {
+    .hero__facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   @media (max-width: 560px) {
@@ -282,11 +298,6 @@ const release = await latestRelease();
     color: var(--ink);
   }
 
-  .hero__vessel {
-    width: min(100% - 2 * var(--gutter), var(--width));
-    margin: clamp(0.5rem, 2vw, 1rem) auto 0;
-  }
-
   @media (max-width: 560px) {
     .hero :global(.hero__title) {
       font-size: 9.2vw;
@@ -302,10 +313,6 @@ const release = await latestRelease();
     .hero__start {
       grid-column: 1;
       grid-row: auto;
-    }
-
-    .hero__vessel {
-      margin-top: 2.5rem;
     }
   }
 </style>

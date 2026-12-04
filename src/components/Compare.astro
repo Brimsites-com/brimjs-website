@@ -1,58 +1,134 @@
 ---
 import { Text } from "@brimsites/brimjs/components";
 
-/** Where Brim.js stands next to the two usual choices. Said fairly: what each is better at is below the table. */
-const rows: [string, string, string, string][] = [
-  ["The design", "Any design, in real code", "Their sections and templates, adjusted", "A theme, or a page builder plugin"],
-  ["How the owner edits", "Clicks on the page and types", "Clicks on the page and types", "In the dashboard, block by block"],
-  ["What an edit can break", "Not the layout: that stays in code", "The layout, which moves with the content", "Depends on the theme and its blocks"],
-  ["The code", "Yours, in Git", "Inside their platform", "PHP themes and plugins"],
-  ["Forms, SEO, languages, redirects", "Built in", "Built in, often by plan", "Mostly plugins"],
-  ["AI agents", "Write the site, then edit it through its MCP", "Whatever AI the builder offers", "Through plugins"],
-  ["Keeping it up to date", "One package", "Done for you", "Core, theme and every plugin"],
-  ["Where it runs", "Brimsites, your own server or static files", "On their platform", "Any PHP host"],
-  ["Leaving", "Your code, one SQLite file and the uploads", "Often an export of some content", "Your files and a MySQL database"],
+/**
+ * Where Brim.js stands next to the usual choices. Said fairly and in general terms (no product is named, nothing that
+ * changes from one plan or release to the next): what each is better at is below the table.
+ */
+const columns = [
+  { key: "builder", label: "Website builders" },
+  { key: "wordpress", label: "WordPress" },
+  { key: "ai", label: "AI site builders" },
+  { key: "headless", label: "Headless CMS" },
+];
+const rows: [string, string, string, string, string, string][] = [
+  [
+    "The design",
+    "Any design, in real code",
+    "Their sections and templates, adjusted",
+    "A theme, or a page builder plugin",
+    "Any design, generated from prompts",
+    "Any design, in the frontend you build",
+  ],
+  [
+    "How the owner edits",
+    "Clicks on the page and types",
+    "Clicks on the page and types",
+    "In the dashboard, block by block",
+    "Mostly by asking the AI again",
+    "Forms in its own dashboard, some with a preview",
+  ],
+  [
+    "What an edit can break",
+    "Not the layout: that stays in code",
+    "The layout, which moves with the content",
+    "Depends on the theme and its blocks",
+    "The code too: a prompt can change it",
+    "Not the layout: that stays in code",
+  ],
+  [
+    "The code",
+    "Yours, in Git",
+    "Inside their platform",
+    "PHP themes and plugins",
+    "Generated for you, often synced to Git",
+    "Your frontend, wired to the CMS's API",
+  ],
+  [
+    "Forms, SEO, languages, redirects",
+    "Built in",
+    "Built in, often by plan",
+    "Mostly plugins",
+    "Whatever the AI writes for each site",
+    "Content is theirs, the rest you build",
+  ],
+  [
+    "AI agents",
+    "Write the site, then edit it through its MCP",
+    "Whatever AI the builder offers",
+    "Through plugins",
+    "The builder's own AI, for the whole site",
+    "Through its API",
+  ],
+  [
+    "Keeping it up to date",
+    "One package",
+    "Done for you",
+    "Core, theme and every plugin",
+    "Whatever the generated code depends on",
+    "Your frontend and the CMS, apart",
+  ],
+  [
+    "Where it runs",
+    "Brimsites, your own server or static files",
+    "On their platform",
+    "Any PHP host",
+    "Usually on their platform",
+    "The CMS in its cloud, the frontend anywhere",
+  ],
+  [
+    "Leaving",
+    "Your code, one SQLite file and the uploads",
+    "Often an export of some content",
+    "Your files and a MySQL database",
+    "The generated code, if you export it",
+    "An export of the content, in their format",
+  ],
 ];
 ---
 
 <section class="section cmp" id="compare">
   <div class="container">
     <div class="head">
-      <Text nodeId="compare-title" as="h2">
-        Builder or WordPress? You need neither.
+      <Text nodeId="compare-title-2" as="h2">
+        Builder, WordPress, AI builder or headless?
       </Text>
-      <Text nodeId="compare-lead" class="lead">
-        A builder is easy to edit but holds the design back. WordPress can be anything, once enough plugins agree.
-        Brim.js keeps the code yours and the page editable.
+      <Text nodeId="compare-lead-2" class="lead">
+        A builder is easy to edit but holds the design back. WordPress can be anything, once enough plugins agree. An AI
+        builder writes the code, then every change is another prompt. A headless CMS keeps the content apart from a
+        frontend you wire up. Brim.js keeps the code yours and the page editable.
       </Text>
     </div>
 
-    <div class="cmp__scroll" tabindex="0" role="region" aria-label="Brim.js compared with website builders and WordPress">
+    <div class="cmp__scroll" tabindex="0" role="region" aria-label="Brim.js compared with website builders, WordPress, AI site builders and headless CMSs">
       <table>
         <thead>
           <tr>
             <th scope="col"><span class="sr-only">What</span></th>
             <th scope="col" class="cmp__us">Brim.js</th>
-            <th scope="col">Website builders</th>
-            <th scope="col">WordPress</th>
+            {columns.map((column) => <th scope="col">{column.label}</th>)}
           </tr>
         </thead>
         <tbody>
-          {rows.map(([what, us, builder, wp], i) => (
+          {rows.map(([what, us, ...others], i) => (
             <tr>
               <th scope="row"><Text nodeId={`compare-${i + 1}-what`} as="span">{what}</Text></th>
               <td class="cmp__us"><Text nodeId={`compare-${i + 1}-brim`} as="span">{us}</Text></td>
-              <td><Text nodeId={`compare-${i + 1}-builder`} as="span">{builder}</Text></td>
-              <td><Text nodeId={`compare-${i + 1}-wordpress`} as="span">{wp}</Text></td>
+              {others.map((text, c) => (
+                <td data-label={columns[c].label}>
+                  <Text nodeId={`compare-${i + 1}-${columns[c].key}`} as="span">{text}</Text>
+                </td>
+              ))}
             </tr>
           ))}
         </tbody>
       </table>
     </div>
 
-    <Text nodeId="compare-fair" class="cmp__fair">
+    <Text nodeId="compare-fair-2" class="cmp__fair">
       When a template is enough and nobody will write code, a builder is quicker to start. When you need one particular
-      plugin, WordPress has more of them than anyone.
+      plugin, WordPress has more of them than anyone. An AI site builder gets an idea online fastest, with nothing to
+      set up. A headless CMS fits best when the same content feeds several frontends, such as a site and an app.
     </Text>
   </div>
 </section>
@@ -68,7 +144,7 @@ const rows: [string, string, string, string][] = [
 
   table {
     width: 100%;
-    min-width: 54rem;
+    min-width: 72rem;
     border-collapse: separate;
     border-spacing: 0;
     table-layout: fixed;
@@ -76,7 +152,7 @@ const rows: [string, string, string, string][] = [
 
   th,
   td {
-    padding: 1.05rem 1.25rem;
+    padding: 1rem 1.1rem;
     border-bottom: 1px solid var(--line);
     font-weight: 400;
     line-height: 1.4;
@@ -87,7 +163,7 @@ const rows: [string, string, string, string][] = [
   thead th {
     padding-block: 1.1rem;
     font-family: var(--display);
-    font-size: 1.4rem;
+    font-size: 1.25rem;
     font-weight: 500;
     letter-spacing: -0.02em;
   }
@@ -132,7 +208,7 @@ const rows: [string, string, string, string][] = [
   tbody tr:nth-child(9) { --row: 88; }
 
   .cmp :global(.cmp__fair) {
-    max-width: 44rem;
+    max-width: 52rem;
     margin: 2rem 0 0;
     color: var(--ink-2);
   }
@@ -178,8 +254,7 @@ const rows: [string, string, string, string][] = [
       opacity: 0.85;
     }
 
-    td:nth-child(2)::before { content: "Brim.js"; }
-    td:nth-child(3)::before { content: "Website builders"; }
-    td:nth-child(4)::before { content: "WordPress"; }
+    td.cmp__us::before { content: "Brim.js"; }
+    td[data-label]::before { content: attr(data-label); }
   }
 </style>

@@ -1,6 +1,7 @@
 ---
 import type { FooterValue } from "@brimsites/brimjs";
 import { Footer, Text } from "@brimsites/brimjs/components";
+import { latestRelease } from "../lib/release.ts";
 import Logo from "./Logo.astro";
 import { BRIMSITES, BRIMSITES_DASHBOARD, FEEDBACK, GITHUB, SITE_NAME } from "./navigation.ts";
 
@@ -37,6 +38,8 @@ const groups = [
     ],
   },
 ];
+
+const release = await latestRelease();
 ---
 
 <Footer nodeId="footer" logoText={SITE_NAME} groups={groups} class="footer" data-tone="dark">
@@ -48,8 +51,8 @@ const groups = [
             <Logo />
             {logoText}
           </a>
-          <Text nodeId="footer-tagline" scope="site" class="muted">
-            The web framework where every site is editable: AI writes the code, the owner edits every word.
+          <Text nodeId="footer-tagline-2" scope="site" class="muted">
+            A visual CMS built into Astro: your AI builds the website, your client edits every word on the page.
           </Text>
         </div>
         {groups.map((group) => (
@@ -69,6 +72,13 @@ const groups = [
         <Text nodeId="footer-legal" scope="site" class="muted">
           Source available under the FSL. Built with Brim.js, of course.
         </Text>
+        {
+          release && (
+            <a class="footer__release" href="/changelog">
+              <b>{release.version}</b> {release.title}
+            </a>
+          )
+        }
         <button type="button" class="footer__cookies" data-cookie-settings hidden>Cookie settings</button>
       </div>
     </div>
@@ -147,9 +157,37 @@ const groups = [
   }
 
   .footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 1.5rem;
     margin-top: 4rem;
     padding-top: 1.5rem;
     border-top: 1px solid var(--line);
+    font-size: 0.85rem;
+  }
+
+  .footer__bottom :global(p) {
+    margin: 0;
+  }
+
+  /* The latest release, moved here from the top of the home page. */
+  .footer__release {
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+
+  .footer__release:hover {
+    color: var(--ink);
+  }
+
+  .footer__release b {
+    margin-right: 0.35rem;
+    padding: 0.15rem 0.4rem;
+    border-radius: 0.25rem;
+    background: var(--brand-gold);
+    color: #141416;
+    font-weight: 600;
   }
 
   .footer__bottom :global(p) {

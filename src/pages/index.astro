@@ -14,11 +14,12 @@ import Site from "../layouts/Site.astro";
 ---
 
 <Site
-  title="BrimJS: the web framework where every site is editable"
-  description="AI writes any design in real code, and every word and picture stays editable on the page. Built on Astro, with a visual editor, drafts and history, roles, content types, forms, SEO, languages and a site MCP."
+  title="Brim.js: a visual CMS built into Astro"
+  description="Your AI builds the website in real code, your client edits every word, picture and link right on the page. Brim.js is a visual CMS built into Astro, without a page builder, themes or plugins: drafts and history, roles, content types, forms, SEO, languages and a site MCP."
 >
   <Hero />
-  <Playground />
+  <Playground first />
+  <Compare />
   <Showcase />
   <Builder />
   <Agents />
@@ -26,6 +27,5 @@ import Site from "../layouts/Site.astro";
   <Forms />
   <Handover />
   <Box />
-  <Compare />
   <Deploy />
 </Site>

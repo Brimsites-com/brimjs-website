@@ -2,6 +2,7 @@
 import { Link, Text } from "@brimsites/brimjs/components";
 import Logo from "./Logo.astro";
 import QuickStart from "./QuickStart.astro";
+import Vessel from "./Vessel.astro";
 import { BRIMSITES, BRIMSITES_DASHBOARD } from "./navigation.ts";
 
 /** Going live: Brimsites first, then your own server and static files. */
@@ -73,6 +74,10 @@ const runs = [
       <QuickStart id="begin-start" />
       <Link nodeId="begin-guide" href="/docs/getting-started" class="begin__guide">Read the guide first</Link>
     </div>
+  </div>
+  <!-- The pixel BRIM, moved here from the top of the page when the demo took its place. -->
+  <div class="container begin__vessel">
+    <Vessel />
   </div>
 </section>
 
@@ -207,6 +212,10 @@ const runs = [
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 2rem clamp(2rem, 6vw, 6rem);
     align-items: start;
+  }
+
+  .begin__vessel {
+    margin-top: clamp(2.5rem, 6vw, 5rem);
   }
 
   .begin__grid :global(h2) {

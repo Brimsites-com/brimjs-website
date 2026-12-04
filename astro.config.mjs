@@ -14,9 +14,9 @@ export default defineConfig({
   integrations: [
     brim({
       identity: {
-        name: "BrimJS",
+        name: "Brim.js",
         description:
-          "The web framework where every site is editable: AI writes the code, the owner edits every word and picture.",
+          "A visual CMS built into Astro: your AI builds the website in real code, your client edits every word and picture on the page.",
         themeColor: "#ff6928",
         favicon: "/favicon.svg",
         // Shown when a page without its own picture is shared (Instagram, Facebook, X, Slack): 1200x630.
