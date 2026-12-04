@@ -14,36 +14,40 @@ import QuickStart from "./QuickStart.astro";
 
 <section class="hero" id="start">
   <div class="container">
-    <div class="hero__kicker">
-      <img class="hero__brim" src="/images/mr-brim.svg" alt="Mr Brim" width="104" height="102" />
-      <p class="hero__bubble">
-        <Text nodeId="home-kicker-what" as="span">A visual CMS built into Astro</Text>
-        <Text nodeId="home-kicker-who" as="span" class="hero__who">· for agencies and freelancers</Text>
-      </p>
-    </div>
-    <div class="hero__title-wrap" data-tryedit>
-      <Text nodeId="home-title-3" as="h1" class="hero__title">
-        Your AI builds the website.<br />Your client can edit it.
+    <div class="hero__main">
+      <div class="hero__kicker">
+        <img class="hero__brim" src="/images/mr-brim.svg" alt="Mr Brim" width="104" height="102" />
+        <p class="hero__bubble">
+          <Text nodeId="home-kicker-what" as="span">A visual CMS built into Astro</Text>
+          <Text nodeId="home-kicker-who" as="span" class="hero__who">· for agencies and freelancers</Text>
+        </p>
+      </div>
+      <div class="hero__title-wrap" data-tryedit>
+        <Text nodeId="home-title-3" as="h1" class="hero__title">
+          Your AI builds the website.<br />Your client can edit it.
+        </Text>
+      </div>
+      <Text nodeId="home-lead-5" class="lead hero__lead">
+        Design anything in real code with Claude Code, Codex or Cursor. Your client clicks on the page and changes text,
+        images and products. <strong>No page builder, no themes, no plugins.</strong>
       </Text>
-    </div>
-    <Text nodeId="home-lead-5" class="lead hero__lead">
-      Design anything in real code with Claude Code, Codex or Cursor. Your client clicks on the page and changes text,
-      images and products. <strong>No page builder, no themes, no plugins.</strong>
-    </Text>
 
-    <div class="hero__start">
-      <QuickStart id="hero-start" />
+      <div class="hero__start">
+        <QuickStart id="hero-start" />
+      </div>
+      <p class="hero__note">
+        <span class="hero__free">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg>
+          <Text nodeId="home-benefit-free" as="span">Free for client sites</Text>
+        </span>
+        <span class="hero__note-dot" aria-hidden="true"></span>
+        <a class="hero__proof" href="#showcase">
+          <Text nodeId="home-proof-3" as="span">In production: Codeso moved 1,400+ products off WordPress and edits them itself</Text><span aria-hidden="true">&nbsp;→</span>
+        </a>
+      </p>
+
+      <div class="hero__mark" aria-hidden="true"><div class="bmark"></div></div>
     </div>
-    <p class="hero__note">
-      <span class="hero__free">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg>
-        <Text nodeId="home-benefit-free" as="span">Free for client sites</Text>
-      </span>
-      <span class="hero__note-dot" aria-hidden="true"></span>
-      <a class="hero__proof" href="#showcase">
-        <Text nodeId="home-proof-3" as="span">In production: Codeso moved 1,400+ products off WordPress and edits them itself</Text><span aria-hidden="true">&nbsp;→</span>
-      </a>
-    </p>
 
     <ul class="hero__feats">
       <li class="hero__feat">
@@ -92,9 +96,13 @@ import QuickStart from "./QuickStart.astro";
       </li>
     </ul>
   </div>
+
+  <canvas class="hero__fx" data-mark aria-hidden="true"></canvas>
 </section>
 
 <script>
+  import "../scripts/mark.ts";
+
   // The headline can be typed over, as an owner would in the editor. Nothing is sent or kept. Inside the real editor
   // (a frame, or ?edit) it is Brim's to edit and this steps aside.
   const wrap = document.querySelector<HTMLElement>("[data-tryedit]");
@@ -134,8 +142,67 @@ import QuickStart from "./QuickStart.astro";
 
 <style>
   .hero {
+    position: relative;
     overflow: clip;
     padding-top: clamp(1.25rem, 2.6vw, 2.5rem);
+  }
+
+  /* What it is and how to start, in one column; on a wide screen the Brim mark stands in the room beside it. */
+  .hero__main {
+    position: relative;
+  }
+
+  /*
+   * The Brim mark, as on studio.brimsites.com: the B built from cells, which rebuilds itself now and then and
+   * shatters under the pointer. `.bmark` is only its place; the canvas over the whole hero draws it there, so its
+   * pieces can fly over the text, and never takes a click. Narrower screens have no room beside the headline, so
+   * they have no mark.
+   */
+  .hero__mark {
+    display: none;
+  }
+
+  .hero__fx {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    pointer-events: none;
+  }
+
+  /*
+   * From the width at which the headline, the lead and the command leave it room. The headline and the lead keep
+   * clear of it: a longer headline typed over this one wraps before the mark instead of running under it.
+   */
+  @media (min-width: 1240px) {
+    .hero__main {
+      --mark: min(20vw, 17rem);
+    }
+
+    .hero__mark {
+      position: absolute;
+      inset: 0 0 0 auto;
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .bmark {
+      width: var(--mark);
+      aspect-ratio: 24 / 33;
+      pointer-events: auto;
+    }
+
+    .hero__main .hero__title-wrap {
+      max-width: calc(100% - var(--mark) - 0.5rem);
+    }
+
+    .hero .hero__main :global(.hero__lead) {
+      max-width: min(54rem, 100% - var(--mark) - 2rem);
+    }
   }
 
   /* What it is, said by Mr Brim: he points at a speech pill. Both stay small, so the headline is read first. */
