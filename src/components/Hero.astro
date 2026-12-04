@@ -37,7 +37,7 @@ import QuickStart from "./QuickStart.astro";
     </div>
     <ul class="hero__facts">
       <li><Text nodeId="home-benefit-free" as="span">Free for client sites</Text></li>
-      <li><Text nodeId="home-benefit-ai-2" as="span">Or they just ask ChatGPT or Claude</Text></li>
+      <li><Text nodeId="home-benefit-mcp" as="span">A built-in MCP: clients edit by asking ChatGPT or Claude</Text></li>
       <li><Text nodeId="home-benefit-layout" as="span">No edit can break the layout</Text></li>
       <li><Text nodeId="home-benefit-safe" as="span">Drafts, roles and 90 days of history</Text></li>
     </ul>
@@ -248,7 +248,8 @@ import QuickStart from "./QuickStart.astro";
 
   .hero__facts {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
     gap: 0.75rem clamp(1rem, 3vw, 2.5rem);
     margin: clamp(2.75rem, 5.5vw, 4.5rem) 0 0;
     padding: 1.5rem 0 0;
