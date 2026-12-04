@@ -269,9 +269,10 @@ import QuickStart from "./QuickStart.astro";
     outline: 2px solid transparent;
   }
 
+  /* At its largest, its box ends where the lead under it ends: the two read as one column. */
   .hero :global(.hero__title) {
     margin: 0;
-    font-size: clamp(2.5rem, 6vw, 5.6rem);
+    font-size: clamp(2.5rem, 6vw, 4.75rem);
     line-height: 0.98;
     text-wrap: wrap;
     outline: none;
