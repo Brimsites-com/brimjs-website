@@ -26,6 +26,9 @@ const release = await latestRelease();
         For developers who build websites for clients who want to edit them themselves. AI writes any design in real
         code, and your client changes every word, picture and button right on the page. Built on Astro.
       </Text>
+      <a class="hero__proof" href="#showcase">
+        <Text nodeId="home-proof" as="span">In production: Codeso moved 1,400+ products off WordPress and edits them itself.</Text><span aria-hidden="true">&nbsp;→</span>
+      </a>
       <div class="hero__start">
         <QuickStart id="hero-start" />
         <Link nodeId="home-deploy" href="https://brimsites.com" class="hero__deploy">
@@ -191,6 +194,33 @@ const release = await latestRelease();
     max-width: 36rem;
   }
 
+  .hero__proof {
+    grid-column: 1;
+    grid-row: 2;
+    display: block;
+    max-width: 36rem;
+    margin-top: -0.75rem;
+    color: var(--ink-2);
+    font-size: 0.95rem;
+    text-decoration: none;
+  }
+
+  .hero__proof:hover {
+    color: var(--ink);
+  }
+
+  .hero__proof :global(span:first-child) {
+    text-decoration: underline;
+    text-decoration-color: var(--brand-gold);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+
+  .hero__start {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
   .hero__start :global(.qs__tabs) {
     display: flex;
     width: fit-content;
@@ -222,6 +252,12 @@ const release = await latestRelease();
   @media (max-width: 860px) {
     .hero__row {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hero__proof,
+    .hero__start {
+      grid-column: 1;
+      grid-row: auto;
     }
 
     .hero__vessel {
