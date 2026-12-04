@@ -108,13 +108,14 @@ import QuickStart from "./QuickStart.astro";
     margin: 0 0 1.9rem;
     padding: 0.85rem 1.5rem;
     border: 1.5px solid var(--line, #e7e2da);
-    border-radius: 999px;
+    /* A chat bubble: round, but the corner by his hand stays small. */
+    border-radius: 1.6rem 1.6rem 1.6rem 0.35rem;
     background: #fff;
     font-weight: 600;
     font-size: clamp(1.02rem, 1.45vw, 1.2rem);
     line-height: 1.35;
     box-shadow: 0 6px 18px -10px rgba(27, 20, 16, 0.18);
-    transform-origin: 0 75%;
+    transform-origin: 0 100%;
     animation: hero-say 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.35s both;
   }
 
@@ -134,20 +135,6 @@ import QuickStart from "./QuickStart.astro";
     .hero__bubble {
       animation: none;
     }
-  }
-
-  /* The pill's tail, towards his hand. */
-  .hero__bubble::before {
-    content: "";
-    position: absolute;
-    left: -0.5rem;
-    bottom: 0.8rem;
-    width: 0.95rem;
-    height: 0.95rem;
-    border-left: 1.5px solid var(--line, #e7e2da);
-    border-bottom: 1.5px solid var(--line, #e7e2da);
-    background: #fff;
-    transform: rotate(45deg) skew(8deg, 8deg);
   }
 
   .hero__title-wrap {
@@ -351,7 +338,7 @@ import QuickStart from "./QuickStart.astro";
     .hero__bubble {
       margin-bottom: 1.1rem;
       padding: 0.6rem 0.95rem;
-      border-radius: 1.1rem;
+      border-radius: 1.1rem 1.1rem 1.1rem 0.3rem;
       font-size: 0.95rem;
     }
   }
