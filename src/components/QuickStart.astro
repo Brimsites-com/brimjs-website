@@ -51,10 +51,9 @@ const docs = new URL("/docs", Astro.site ?? "https://brimjs.org").href.replace("
 
   <div class="qs__panel" role="tabpanel" id={`${id}-agent`} aria-labelledby={`${id}-tab-agent`} hidden>
     <div class="qs__prompt-box">
-      <RichText nodeId={`${id}-prompt`} class="qs__agent" data-copy-source>
+      <RichText nodeId={`${id}-prompt-2`} class="qs__agent" data-copy-source>
         <p>
-          Build me a website with Brim.js, the web framework where every site is editable. It is built on Astro. The docs
-          are at {docs}.
+          Build me a website with Brim.js, a visual CMS built into Astro. The docs are at {docs}.
         </p>
         <ol>
           <li>

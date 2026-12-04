@@ -1,10 +1,14 @@
 ---
-import { Link, Text } from "@brimsites/brimjs/components";
+import { Text } from "@brimsites/brimjs/components";
 import QuickStart from "./QuickStart.astro";
 
 /**
  * The first screen says what Brim.js is (a visual CMS built into Astro), how it differs (no page builder, themes or
  * plugins: AI writes the design, the client edits the page), and shows it: the editable demo follows right under it.
+ *
+ * It reads in one column, in three groups with air between them: what it is (Mr Brim's pill, the headline, the
+ * lead), how to start (the create command, whose Copy button is the only colored button, then the price and a site
+ * in production), and what the client gets and the agency keeps (four cells, each a title and one sentence).
  */
 ---
 
@@ -13,34 +17,79 @@ import QuickStart from "./QuickStart.astro";
     <div class="hero__kicker">
       <img class="hero__brim" src="/images/mr-brim.svg" alt="Mr Brim" width="104" height="102" />
       <p class="hero__bubble">
-        <Text nodeId="home-kicker-2" as="span">A visual CMS built into Astro · for agencies and freelancers</Text>
+        <Text nodeId="home-kicker-what" as="span">A visual CMS built into Astro</Text>
+        <Text nodeId="home-kicker-who" as="span" class="hero__who">· for agencies and freelancers</Text>
       </p>
     </div>
     <div class="hero__title-wrap" data-tryedit>
-      <Text nodeId="home-title-2" as="h1" class="hero__title">
-        Your AI builds the website.<br />Your client edits it.
+      <Text nodeId="home-title-3" as="h1" class="hero__title">
+        Your AI builds the website.<br />Your client can edit it.
       </Text>
     </div>
-    <div class="hero__row">
-      <Text nodeId="home-lead-4" class="lead hero__lead">
-        Design anything in real code with Claude or ChatGPT. Your client clicks on the page and changes text, images
-        and products. No page builder, no themes, no plugins.
-      </Text>
+    <Text nodeId="home-lead-5" class="lead hero__lead">
+      Design anything in real code with Claude Code, Codex or Cursor. Your client clicks on the page and changes text,
+      images and products. <strong>No page builder, no themes, no plugins.</strong>
+    </Text>
+
+    <div class="hero__start">
+      <QuickStart id="hero-start" />
+    </div>
+    <p class="hero__note">
+      <span class="hero__free">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"></path></svg>
+        <Text nodeId="home-benefit-free" as="span">Free for client sites</Text>
+      </span>
+      <span class="hero__note-dot" aria-hidden="true"></span>
       <a class="hero__proof" href="#showcase">
-        <Text nodeId="home-proof-2" as="span">Real use case: Codeso, a tile and stone shop, moved 1,400+ products off WordPress and edits them itself.</Text><span aria-hidden="true">&nbsp;→</span>
+        <Text nodeId="home-proof-3" as="span">In production: Codeso moved 1,400+ products off WordPress and edits them itself</Text><span aria-hidden="true">&nbsp;→</span>
       </a>
-      <div class="hero__start">
-        <QuickStart id="hero-start" />
-        <div class="hero__actions">
-          <Link nodeId="home-see" href="#try" class="btn btn--ink hero__see">See how it works</Link>
+    </p>
+
+    <ul class="hero__feats">
+      <li class="hero__feat">
+        <div class="hero__feat-head">
+          <span class="hero__feat-ico" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4l5.5 15 2.3-6.2L19 10.5z"></path><path d="M14 14l5 5"></path></svg>
+          </span>
+          <Text nodeId="home-feat-edit-title" as="h2" class="hero__feat-title">Click and type</Text>
         </div>
-      </div>
-    </div>
-    <ul class="hero__facts">
-      <li><Text nodeId="home-benefit-free" as="span">Free for client sites</Text></li>
-      <li><Text nodeId="home-benefit-mcp" as="span">A built-in MCP: clients edit by asking ChatGPT or Claude</Text></li>
-      <li><Text nodeId="home-benefit-layout" as="span">No edit can break the layout</Text></li>
-      <li><Text nodeId="home-benefit-safe" as="span">Drafts, roles and 90 days of history</Text></li>
+        <Text nodeId="home-feat-edit-text" class="hero__feat-text">
+          Clients change text, pictures and buttons right on the page. Nothing to learn.
+        </Text>
+      </li>
+      <li class="hero__feat">
+        <div class="hero__feat-head">
+          <span class="hero__feat-ico" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-6 4z"></path><path d="M8 9h8M8 12.5h5"></path></svg>
+          </span>
+          <Text nodeId="home-feat-ai-title" as="h2" class="hero__feat-title">Edit with AI</Text>
+        </div>
+        <Text nodeId="home-feat-ai-text" class="hero__feat-text">
+          A built-in MCP lets clients change the site from ChatGPT or Claude.
+        </Text>
+      </li>
+      <li class="hero__feat">
+        <div class="hero__feat-head">
+          <span class="hero__feat-ico" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+          </span>
+          <Text nodeId="home-feat-layout-title" as="h2" class="hero__feat-title">The design can't break</Text>
+        </div>
+        <Text nodeId="home-feat-layout-text" class="hero__feat-text">
+          Layout, fonts and spacing stay in your code, out of clients' reach.
+        </Text>
+      </li>
+      <li class="hero__feat">
+        <div class="hero__feat-head">
+          <span class="hero__feat-ico" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"></path><circle cx="16" cy="7" r="2.5"></circle><circle cx="10" cy="17" r="2.5"></circle></svg>
+          </span>
+          <Text nodeId="home-feat-control-title" as="h2" class="hero__feat-title">You stay in control</Text>
+        </div>
+        <Text nodeId="home-feat-control-text" class="hero__feat-text">
+          You choose what is editable. Drafts, roles and 90 days of history.
+        </Text>
+      </li>
     </ul>
   </div>
 </section>
@@ -86,37 +135,44 @@ import QuickStart from "./QuickStart.astro";
 <style>
   .hero {
     overflow: clip;
-    padding-top: clamp(2.5rem, 7vh, 4.5rem);
+    padding-top: clamp(1.25rem, 2.6vw, 2.5rem);
   }
 
-  /* What it is, said by Mr Brim: he points at a speech pill. */
+  /* What it is, said by Mr Brim: he points at a speech pill. Both stay small, so the headline is read first. */
   .hero__kicker {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    margin: 0 0 clamp(0.75rem, 1.5vw, 1.25rem);
+    gap: 0.5rem;
+    margin: 0 0 clamp(0.6rem, 1.2vw, 1rem);
   }
 
   .hero__brim {
     flex: none;
-    width: clamp(80px, 7.2vw, 104px);
+    width: clamp(52px, 4.2vw, 60px);
     height: auto;
   }
 
   .hero__bubble {
     position: relative;
-    margin: 0 0 1.9rem;
-    padding: 0.85rem 1.5rem;
-    border: 1.5px solid var(--line, #e7e2da);
+    margin: 0 0 0.9rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--line, #e7e2da);
     /* A chat bubble: round, but the corner by his hand stays small. */
-    border-radius: 1.6rem 1.6rem 1.6rem 0.35rem;
+    border-radius: 1.4rem 1.4rem 1.4rem 0.35rem;
     background: #fff;
     font-weight: 600;
-    font-size: clamp(1.02rem, 1.45vw, 1.2rem);
+    font-size: 0.97rem;
     line-height: 1.35;
     box-shadow: 0 6px 18px -10px rgba(27, 20, 16, 0.18);
     transform-origin: 0 100%;
     animation: hero-say 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.35s both;
+  }
+
+  /* Who it is for, quieter than what it is. */
+  .hero :global(.hero__who) {
+    margin-left: 0.3em;
+    font-weight: 400;
+    color: var(--ink-2);
   }
 
   /* He says it: the pill pops out from his hand a moment after the page opens. */
@@ -211,27 +267,97 @@ import QuickStart from "./QuickStart.astro";
     cursor: pointer;
   }
 
-  .hero__row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 1.75rem clamp(2rem, 6vw, 6rem);
-    align-items: start;
-    margin-top: clamp(2rem, 4.5vw, 3.75rem);
+  /* The lead stays close to the headline: the two are read as one. */
+  .hero :global(.hero__lead) {
+    margin: 1.25rem 0 0;
+    max-width: 54rem;
   }
 
-  .hero :global(.hero__lead) {
-    margin: 0;
-    max-width: 36rem;
+  .hero :global(.hero__lead strong) {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* How to start. The tabs stay quiet, so the Copy button is the one thing in color. */
+  .hero__start {
+    max-width: 40rem;
+    margin-top: clamp(2rem, 3.8vw, 3.4rem);
+  }
+
+  .hero .hero__start :global(.qs__tabs) {
+    display: flex;
+    width: fit-content;
+    background: #fff;
+  }
+
+  .hero .hero__start :global(.qs__tabs button[aria-selected="true"]) {
+    background: #ececf0;
+    color: var(--ink);
+  }
+
+  .hero .hero__start :global(.qs__note) {
+    display: none;
+  }
+
+  .hero .hero__start :global(.qs__copy) {
+    gap: 0.5rem;
+    padding: 0.85rem 1.3rem;
+    background: var(--hot-gradient);
+    color: #fff;
+    font-weight: 600;
+    font-size: 1rem;
+    box-shadow: 0 8px 18px -10px rgba(238, 58, 28, 0.75);
+  }
+
+  .hero .hero__start :global(.qs__copy)::before {
+    content: "";
+    width: 1rem;
+    height: 1rem;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M5 15V6a2 2 0 0 1 2-2h9'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='11' height='11' rx='2'/%3E%3Cpath d='M5 15V6a2 2 0 0 1 2-2h9'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+
+  .hero .hero__start :global(.qs__copy[data-done]) {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  /* Under the command: what it costs, and a site that runs on it. */
+  .hero__note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.9rem;
+    margin: 1.15rem 0 0;
+    color: var(--ink-2);
+    font-size: 0.92rem;
+  }
+
+  .hero__free {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .hero__free svg {
+    flex: none;
+    color: #1f9d55;
+  }
+
+  .hero__note-dot {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--night-ink-2, #b4b4bb);
   }
 
   .hero__proof {
-    grid-column: 1;
-    grid-row: 2;
-    display: block;
-    max-width: 36rem;
-    margin-top: 0.25rem;
-    color: var(--ink-2);
-    font-size: 0.95rem;
+    color: inherit;
     text-decoration: none;
   }
 
@@ -242,87 +368,76 @@ import QuickStart from "./QuickStart.astro";
   .hero__proof :global(span:first-child) {
     text-decoration: underline;
     text-decoration-color: var(--brand-gold);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.25em;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
   }
 
-  .hero__start {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-
-  .hero__start :global(.qs__tabs) {
-    display: flex;
-    width: fit-content;
-  }
-
-  .hero__start :global(.qs__note) {
-    display: none;
-  }
-
-  .hero__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem 1.25rem;
-    margin-top: 1.5rem;
-  }
-
-  .hero :global(.hero__see)::after {
-    content: "↓";
-  }
-
-  .hero__facts {
+  /* What the client gets and what the agency keeps: four cells in one frame, a title and a sentence each. */
+  .hero__feats {
     display: grid;
-    grid-template-columns: repeat(4, auto);
-    justify-content: space-between;
-    gap: 0.75rem clamp(1rem, 3vw, 2.5rem);
-    margin: clamp(2.75rem, 5.5vw, 4.5rem) 0 0;
-    padding: 1.5rem 0 0;
-    border-top: 1px solid var(--line, rgba(0, 0, 0, 0.1));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: clamp(2.75rem, 6vw, 5.5rem) 0 0;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 0.875rem;
+    background: #fff;
     list-style: none;
-    color: var(--ink-2);
-    font-size: 0.875rem;
+    overflow: hidden;
   }
 
-  .hero__facts li::before {
-    content: "";
-    display: inline-block;
-    width: 0.4rem;
-    height: 0.4rem;
-    margin-right: 0.55rem;
-    background: var(--brand-gold);
-    vertical-align: 0.1em;
+  .hero__feat {
+    padding: 1.3rem 1.5rem 1.4rem;
+    border-left: 1px solid var(--line);
   }
 
-  .hero__facts li {
+  .hero__feat:first-child {
+    border-left: 0;
+  }
+
+  .hero__feat-head {
     display: flex;
-    align-items: baseline;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: 0.5rem;
   }
 
-  .hero__facts li::before {
+  .hero__feat-ico {
+    display: grid;
+    place-items: center;
     flex: none;
+    width: 2.125rem;
+    height: 2.125rem;
+    border-radius: 0.55rem;
+    background: var(--tint);
+    color: var(--accent-text);
   }
 
-  @media (max-width: 860px) {
-    .hero__facts {
+  .hero :global(.hero__feat-title) {
+    margin: 0;
+    font: 600 1.1rem/1.25 var(--font);
+    letter-spacing: -0.01em;
+    text-wrap: wrap;
+  }
+
+  .hero :global(.hero__feat-text) {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.93rem;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 1040px) {
+    .hero__feats {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-  }
 
-  @media (max-width: 560px) {
-    .hero__facts {
-      grid-template-columns: 1fr;
+    .hero__feat:nth-child(odd) {
+      border-left: 0;
     }
-  }
 
-  .hero__facts a {
-    color: inherit;
-    text-underline-offset: 0.25em;
-  }
-
-  .hero__facts a:hover {
-    color: var(--ink);
+    .hero__feat:nth-child(n + 3) {
+      border-top: 1px solid var(--line);
+    }
   }
 
   @media (max-width: 560px) {
@@ -332,26 +447,46 @@ import QuickStart from "./QuickStart.astro";
 
     /* Two lines on a phone: the pill rounds less, so it still reads as a bubble. */
     .hero__brim {
-      width: 64px;
+      width: 44px;
     }
 
     .hero__bubble {
-      margin-bottom: 1.1rem;
-      padding: 0.6rem 0.95rem;
+      margin-bottom: 0.5rem;
+      padding: 0.45rem 0.8rem;
       border-radius: 1.1rem 1.1rem 1.1rem 0.3rem;
-      font-size: 0.95rem;
+      font-size: 0.86rem;
     }
-  }
 
-  @media (max-width: 860px) {
-    .hero__row {
+    /* The command wraps, and its Copy button takes the whole width under it. */
+    .hero .hero__start :global(.qs__command) {
+      flex-wrap: wrap;
+      padding: 0.8rem 0.8rem 0.8rem 1rem;
+    }
+
+    .hero .hero__start :global(.qs__command code) {
+      flex: 1 1 0;
+    }
+
+    .hero .hero__start :global(.qs__copy:not(.qs__copy--float)) {
+      justify-content: center;
+      width: 100%;
+    }
+
+    .hero__note-dot {
+      display: none;
+    }
+
+    .hero__feats {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .hero__proof,
-    .hero__start {
-      grid-column: 1;
-      grid-row: auto;
+    .hero__feat {
+      padding: 1rem 1.1rem 1.05rem;
+      border-left: 0;
+    }
+
+    .hero__feat + .hero__feat {
+      border-top: 1px solid var(--line);
     }
   }
 </style>
