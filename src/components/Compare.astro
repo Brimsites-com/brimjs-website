@@ -11,6 +11,16 @@ const columns = [
   { key: "ai", label: "AI site builders" },
   { key: "headless", label: "Headless CMS" },
 ];
+/** On a phone, one sentence for each, from what the table says; the table itself is one tap away. */
+const short: Record<string, string> = {
+  builder:
+    "Just as easy to edit on the page, but the design is any design, in your own code, and no edit can move the layout.",
+  wordpress:
+    "Forms, SEO, languages and redirects are built in, so there are no themes and plugins to keep up to date.",
+  ai: "The AI writes the site, then your client edits on the page instead of prompting again, and the code stays in your Git.",
+  headless:
+    "Nothing to wire to an API: your client edits the real page, not forms in a separate dashboard.",
+};
 const rows: [string, string, string, string, string, string][] = [
   [
     "The design",
@@ -90,40 +100,63 @@ const rows: [string, string, string, string, string, string][] = [
 <section class="section cmp" id="compare">
   <div class="container">
     <div class="head">
-      <Text nodeId="compare-title-2" as="h2">
-        Builder, WordPress, AI builder or headless?
+      <Text nodeId="compare-title-3" as="h2">
+        Why not WordPress, a builder, an AI builder or a headless CMS?
       </Text>
-      <Text nodeId="compare-lead-2" class="lead">
+      <Text nodeId="compare-lead-2" class="lead cmp__lead">
         A builder is easy to edit but holds the design back. WordPress can be anything, once enough plugins agree. An AI
         builder writes the code, then every change is another prompt. A headless CMS keeps the content apart from a
         frontend you wire up. Brim.js keeps the code yours and the page editable.
       </Text>
     </div>
 
-    <div class="cmp__scroll" tabindex="0" role="region" aria-label="Brim.js compared with website builders, WordPress, AI site builders and headless CMSs">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col"><span class="sr-only">What</span></th>
-            <th scope="col" class="cmp__us">Brim.js</th>
-            {columns.map((column) => <th scope="col">{column.label}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(([what, us, ...others], i) => (
+    <ul class="cmp__short">
+      {columns.map((column) => (
+        <li>
+          <strong>{column.label}</strong>
+          <Text nodeId={`compare-short-${column.key}`} as="span">{short[column.key]}</Text>
+        </li>
+      ))}
+    </ul>
+
+    <details class="cmp__more" open>
+      <summary>Compare in detail</summary>
+      <div class="cmp__scroll" tabindex="0" role="region" aria-label="Brim.js compared with website builders, WordPress, AI site builders and headless CMSs">
+        <table>
+          <thead>
             <tr>
-              <th scope="row"><Text nodeId={`compare-${i + 1}-what`} as="span">{what}</Text></th>
-              <td class="cmp__us"><Text nodeId={`compare-${i + 1}-brim`} as="span">{us}</Text></td>
-              {others.map((text, c) => (
-                <td data-label={columns[c].label}>
-                  <Text nodeId={`compare-${i + 1}-${columns[c].key}`} as="span">{text}</Text>
-                </td>
-              ))}
+              <th scope="col"><span class="sr-only">What</span></th>
+              <th scope="col" class="cmp__us">Brim.js</th>
+              {columns.map((column) => <th scope="col">{column.label}</th>)}
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {rows.map(([what, us, ...others], i) => (
+              <tr>
+                <th scope="row"><Text nodeId={`compare-${i + 1}-what`} as="span">{what}</Text></th>
+                <td class="cmp__us"><Text nodeId={`compare-${i + 1}-brim`} as="span">{us}</Text></td>
+                {others.map((text, c) => (
+                  <td data-label={columns[c].label}>
+                    <Text nodeId={`compare-${i + 1}-${columns[c].key}`} as="span">{text}</Text>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <script is:inline>
+      // The table is open for desktops and without scripts; a phone starts with the short list above it. It follows
+      // the window across that width, since a desktop has no toggle to open it again.
+      {
+        const more = document.currentScript.previousElementSibling;
+        const phone = matchMedia("(max-width: 700px)");
+        const follow = () => (more.open = !phone.matches);
+        follow();
+        phone.addEventListener("change", follow);
+      }
+    </script>
 
     <Text nodeId="compare-fair-2" class="cmp__fair">
       When a template is enough and nobody will write code, a builder is quicker to start. When you need one particular
@@ -136,6 +169,15 @@ const rows: [string, string, string, string, string, string][] = [
 <style>
   .cmp {
     background: var(--paper-2);
+  }
+
+  .cmp__short {
+    display: none;
+  }
+
+  /* On a desktop the table is always there: the toggle is a phone's. */
+  .cmp__more > summary {
+    display: none;
   }
 
   .cmp__scroll {
@@ -214,6 +256,66 @@ const rows: [string, string, string, string, string, string][] = [
   }
 
   @media (max-width: 700px) {
+    /* The short list says the same, one competitor at a time. */
+    .cmp :global(.cmp__lead) {
+      display: none;
+    }
+
+    .cmp__short {
+      display: grid;
+      gap: 1rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .cmp__short li {
+      padding-left: 0.9rem;
+      border-left: 3px solid var(--brand-vermilion);
+      color: var(--ink-2);
+      line-height: 1.45;
+    }
+
+    .cmp__short strong {
+      display: block;
+      color: var(--ink);
+    }
+
+    .cmp__more {
+      margin-top: 1.5rem;
+    }
+
+    .cmp__more > summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.9rem 1.1rem;
+      border: 1px solid var(--line);
+      border-radius: 0.6rem;
+      background: var(--paper);
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .cmp__more > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .cmp__more > summary::after {
+      content: "+";
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .cmp__more[open] > summary {
+      margin-bottom: 0.5rem;
+    }
+
+    .cmp__more[open] > summary::after {
+      content: "−";
+    }
+
     table,
     tbody,
     tr,

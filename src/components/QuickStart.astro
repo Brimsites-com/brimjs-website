@@ -160,7 +160,7 @@ const docs = new URL("/docs", Astro.site ?? "https://brimjs.org").href.replace("
   .qs {
     width: 100%;
     /* In a grid, the command line's own width would otherwise widen the column past a phone's screen; the
-       command scrolls instead. */
+       command scrolls instead, or wraps on a phone. */
     min-width: 0;
     max-width: 44rem;
     text-align: left;
@@ -296,7 +296,23 @@ const docs = new URL("/docs", Astro.site ?? "https://brimjs.org").href.replace("
     color: var(--ink);
   }
 
+  /* A phone has no room for the whole command on one line: it wraps at its spaces instead of hiding its end. */
   @media (max-width: 560px) {
+    .qs__command {
+      gap: 0.6rem;
+      padding-left: 0.9rem;
+    }
+
+    .qs__command code {
+      overflow-x: visible;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      /* Even lines keep "my-site" whole instead of breaking it at its hyphen. */
+      text-wrap: balance;
+    }
+
     .qs :global(.qs__agent) {
       padding-right: 0;
       padding-top: 2.6rem;

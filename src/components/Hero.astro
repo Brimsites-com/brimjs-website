@@ -13,7 +13,7 @@ import QuickStart from "./QuickStart.astro";
   <div class="container">
     <p class="hero__kicker">
       <Logo />
-      <Text nodeId="home-kicker" as="span">A visual CMS built into Astro</Text>
+      <Text nodeId="home-kicker-2" as="span">A visual CMS built into Astro · for agencies and freelancers</Text>
     </p>
     <div class="hero__title-wrap" data-tryedit>
       <Text nodeId="home-title-2" as="h1" class="hero__title">
@@ -21,12 +21,12 @@ import QuickStart from "./QuickStart.astro";
       </Text>
     </div>
     <div class="hero__row">
-      <Text nodeId="home-lead-3" class="lead hero__lead">
-        AI made page builders unnecessary. What is left is how your client edits: right on the page, with no page
-        builder, no themes and no plugins.
+      <Text nodeId="home-lead-4" class="lead hero__lead">
+        Design anything in real code with Claude or ChatGPT. Your client clicks on the page and changes text, images
+        and products. No page builder, no themes, no plugins.
       </Text>
       <a class="hero__proof" href="#showcase">
-        <Text nodeId="home-proof" as="span">In production: Codeso moved 1,400+ products off WordPress and edits them itself.</Text><span aria-hidden="true">&nbsp;→</span>
+        <Text nodeId="home-proof-2" as="span">Real use case: Codeso, a tile and stone shop, moved 1,400+ products off WordPress and edits them itself.</Text><span aria-hidden="true">&nbsp;→</span>
       </a>
       <div class="hero__start">
         <QuickStart id="hero-start" />
@@ -36,7 +36,7 @@ import QuickStart from "./QuickStart.astro";
       </div>
     </div>
     <ul class="hero__facts">
-      <li><Text nodeId="home-benefit-page" as="span">Clients edit on the page: click and type</Text></li>
+      <li><Text nodeId="home-benefit-free" as="span">Free for client sites</Text></li>
       <li><Text nodeId="home-benefit-ai-2" as="span">Or they just ask ChatGPT or Claude</Text></li>
       <li><Text nodeId="home-benefit-layout" as="span">No edit can break the layout</Text></li>
       <li><Text nodeId="home-benefit-safe" as="span">Drafts, roles and 90 days of history</Text></li>
@@ -301,6 +301,21 @@ import QuickStart from "./QuickStart.astro";
   @media (max-width: 560px) {
     .hero :global(.hero__title) {
       font-size: 9.2vw;
+    }
+
+    /* Two lines on a phone: the B stays by the first, and the colour bar would only crowd them. */
+    .hero__kicker {
+      align-items: flex-start;
+      font-size: 0.95rem;
+    }
+
+    .hero__kicker :global(svg) {
+      flex: none;
+      margin-top: 0.1rem;
+    }
+
+    .hero__kicker::after {
+      display: none;
     }
   }
 

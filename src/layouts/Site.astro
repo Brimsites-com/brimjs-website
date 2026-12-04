@@ -35,7 +35,11 @@ const { title, description } = Astro.props;
       <slot />
     </main>
     <SiteFooter />
-    <!-- Off until the server has BRIM_GOOGLE_ANALYTICS_ID. -->
-    <Analytics policyHref="https://dashboard.brimsites.com/cookies" policyText="Cookie policy" />
+    <!-- Off until the server has BRIM_GOOGLE_ANALYTICS_ID. Short, so that on a phone it is one bar under the page. -->
+    <Analytics
+      text="Cookies count visits, only if you accept."
+      policyHref="https://dashboard.brimsites.com/cookies"
+      policyText="Cookie policy"
+    />
   </body>
 </html>
