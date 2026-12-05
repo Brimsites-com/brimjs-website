@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@brimsites/brimjs':
-        specifier: ^1.8.0
-        version: 1.8.0(astro@7.4.12(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+        specifier: ^1.8.1
+        version: 1.8.1(astro@7.4.12(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
       astro:
         specifier: ^7.4.11
         version: 7.4.12(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)
@@ -138,8 +138,8 @@ packages:
     resolution: {integrity: sha512-UjI/dKmwJwT9pOszJitq2G6EObZPnsZUfdCr92z2TlF3EZK9J3EdfOKUrCzHl6wFthbzwhzl1Soc/UIwxRiq6w==}
     engines: {node: '>=6.9.0'}
 
-  '@brimsites/brimjs@1.8.0':
-    resolution: {integrity: sha512-08DE4oSOy4BIiEXvxQCoMS38cttA+Eu5hi+woEtgR/Slrg/nWrI59kIm3z1WeXkvUay8CT8Kp9GzoAaBsZFO0Q==}
+  '@brimsites/brimjs@1.8.1':
+    resolution: {integrity: sha512-fDdZiO6gnreGOnJ9PuzOgoUefnyMqGQCToe2Q9B8G6gwch8IKbk/Yh7m/UWCWSqQ6pBosywrLtMCgN91KcKdYQ==}
     engines: {node: '>=22.23.4'}
     hasBin: true
     peerDependencies:
@@ -1754,7 +1754,7 @@ snapshots:
       '@babel/helper-string-parser': 7.29.14
       '@babel/helper-validator-identifier': 7.29.7
 
-  '@brimsites/brimjs@1.8.0(astro@7.4.12(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))':
+  '@brimsites/brimjs@1.8.1(astro@7.4.12(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))':
     dependencies:
       '@astrojs/node': 11.1.13(astro@7.4.12(@types/node@26.6.6)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
       '@libsql/client': 0.18.0
