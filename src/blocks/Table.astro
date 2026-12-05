@@ -1,0 +1,102 @@
+---
+/**
+ * The "table" block: text with one row per line and cells split by "|"; the first row is the header. No pipes at the
+ * ends of a line: "| Brim.js | WordPress" is a header whose first cell is empty.
+ */
+interface Props {
+  rows?: string;
+  highlight?: number;
+  caption?: string;
+}
+const { rows = "", highlight = 0, caption = "" } = Astro.props;
+const lines = rows
+  .split("\n")
+  .map((line) => line.trim())
+  .filter((line) => line && !/^[\s|:-]+$/.test(line))
+  .map((line) => line.split("|").map((cell) => cell.trim()));
+const [head = [], ...body] = lines;
+const width = Math.max(0, ...lines.map((cells) => cells.length));
+const cells = (row: string[]) => Array.from({ length: width }, (_, i) => row[i] ?? "");
+const mark = (i: number) => (i + 1 === highlight ? "tb__us" : undefined);
+---
+
+{
+  lines.length > 0 && (
+    <figure class="tb">
+      <div class="tb__scroll" tabindex="0" role="region" aria-label={caption || head.filter(Boolean).join(", ")}>
+        <table>
+          <thead>
+            <tr>{cells(head).map((cell, i) => <th scope="col" class={mark(i)}>{cell}</th>)}</tr>
+          </thead>
+          <tbody>
+            {body.map((row) => (
+              <tr>
+                {cells(row).map((cell, i) =>
+                  i === 0 ? <th scope="row">{cell}</th> : <td class={mark(i)}>{cell}</td>,
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  )
+}
+
+<style>
+  .tb {
+    margin: 2rem 0;
+  }
+  .tb__scroll {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    min-width: 34rem;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.93rem;
+    line-height: 1.45;
+  }
+  th,
+  td {
+    padding: 0.7rem 0.9rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+    font-weight: 400;
+  }
+  thead th {
+    border-bottom: 1.5px solid var(--ink);
+    font-weight: 600;
+  }
+  tbody th {
+    padding-left: 0;
+    font-weight: 600;
+  }
+  td {
+    color: var(--ink-2);
+  }
+  /* The highlighted column in the pixel B's colours, as on the home page. */
+  .tb__us {
+    background: #f74f1a;
+    color: #fff;
+    font-weight: 600;
+    border-bottom-color: rgb(255 255 255 / 0.22);
+  }
+  tbody .tb__us {
+    background: color-mix(in oklab, #f74f1a, #db202d 50%);
+  }
+  thead .tb__us {
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+  tbody tr:last-child .tb__us {
+    border-radius: 0 0 var(--radius) var(--radius);
+  }
+  figcaption {
+    margin-top: 0.9rem;
+    color: var(--ink-2);
+    font-size: 0.9rem;
+  }
+</style>

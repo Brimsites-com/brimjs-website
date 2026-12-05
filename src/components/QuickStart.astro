@@ -13,7 +13,7 @@ const { id } = Astro.props;
 const docs = new URL("/docs", Astro.site ?? "https://brimjs.org").href.replace("https://", "");
 ---
 
-<div class="qs" data-quickstart>
+<div class="qs" data-quickstart data-place={id}>
   <div class="qs__tabs" role="tablist" aria-label="How to start">
     <button type="button" role="tab" id={`${id}-tab-cli`} aria-controls={`${id}-cli`} aria-selected="true">
       <span class="qs__dot"></span>Terminal
@@ -112,6 +112,20 @@ const docs = new URL("/docs", Astro.site ?? "https://brimjs.org").href.replace("
     return text;
   };
 
+  /**
+   * Tells Google Analytics what a visitor did, once they accepted statistics: Brim's <Analytics> adds its script only
+   * then, so before that, or after a refusal, nothing is sent.
+   */
+  const count = (event: string, params: Record<string, string>) => {
+    if (!document.querySelector("script[data-statistics]")) return;
+    const view = window as unknown as { dataLayer?: unknown[] };
+    view.dataLayer ??= [];
+    // gtag.js reads what is pushed as `arguments`, not as an array.
+    (function gtag(..._command: unknown[]) {
+      view.dataLayer!.push(arguments);
+    })("event", event, params);
+  };
+
   for (const root of document.querySelectorAll<HTMLElement>("[data-quickstart]")) {
     const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
     const select = (tab: HTMLButtonElement) => {
@@ -124,7 +138,10 @@ const docs = new URL("/docs", Astro.site ?? "https://brimjs.org").href.replace("
       }
     };
     for (const tab of tabs) {
-      tab.addEventListener("click", () => select(tab));
+      tab.addEventListener("click", () => {
+        select(tab);
+        count("start_tab", { tab: tab.id.endsWith("agent") ? "agent" : "terminal", place: root.dataset.place ?? "" });
+      });
       tab.addEventListener("keydown", (event) => {
         if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
         const next = tabs[(tabs.indexOf(tab) + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
@@ -140,6 +157,7 @@ const docs = new URL("/docs", Astro.site ?? "https://brimjs.org").href.replace("
         const before = label?.textContent;
         try {
           await navigator.clipboard.writeText(plain(source));
+          count(source.matches("code") ? "copy_command" : "copy_prompt", { place: root.dataset.place ?? "" });
           if (label) label.textContent = "Copied";
         } catch {
           if (label) label.textContent = "Press ⌘C";
