@@ -2,7 +2,7 @@
 import type { NavbarValue } from "@brimsites/brimjs";
 import { Link, Navbar } from "@brimsites/brimjs/components";
 import Logo from "./Logo.astro";
-import { BRIMSITES, GITHUB, SITE_NAME, pages } from "./navigation.ts";
+import { GITHUB, SITE_NAME, pages } from "./navigation.ts";
 
 const here = Astro.url.pathname;
 const isGithub = (href: string) => href.replace(/\/+$/, "") === GITHUB;
@@ -60,9 +60,6 @@ const isGithub = (href: string) => href.replace(/\/+$/, "") === GITHUB;
               <span class="nav__gh-label">{github.label}</span>
             </a>
           )}
-          <Link nodeId="navbar-deploy" scope="site" href={BRIMSITES} class="nav__deploy">
-            Deploy on Brimsites
-          </Link>
           <Link nodeId="navbar-start" scope="site" href="/docs/getting-started" class="btn btn--accent nav__cta">
             Get started
           </Link>
@@ -168,18 +165,6 @@ const isGithub = (href: string) => href.replace(/\/+$/, "") === GITHUB;
     min-height: 2.25rem;
     padding: 0 0.9rem;
     font-size: 0.875rem;
-  }
-
-  .nav :global(.nav__deploy) {
-    font-size: 0.95rem;
-    font-weight: 500;
-    color: var(--accent-text);
-    text-decoration: none;
-  }
-
-  .nav :global(.nav__deploy:hover) {
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
   }
 
   .nav__burger {
