@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+
+# The playground's demo photos (a flower shop) are not what Brim.js is: Google showed one beside brimjs.org in
+# search results. Google Images skips them; the page still shows them. A crawler named in its own group ignores the
+# group above, so the editor is kept out here too.
+User-agent: Googlebot-Image
+Disallow: /admin
+Disallow: /images/play/
+
+Sitemap: https://brimjs.org/sitemap.xml
