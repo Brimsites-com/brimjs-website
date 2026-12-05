@@ -18,7 +18,7 @@ export default defineConfig({
         description:
           "A visual CMS built into Astro: your AI builds the website in real code, your client edits every word and picture on the page.",
         themeColor: "#ff6928",
-        favicon: "/favicon.svg",
+        favicon: "/favicon-v2.svg",
         // Shown when a page without its own picture is shared (Instagram, Facebook, X, Slack): 1200x630.
         image: "/og.png",
       },
