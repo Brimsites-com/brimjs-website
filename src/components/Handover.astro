@@ -1,7 +1,7 @@
 ---
-import { Link, Text, Video } from "@brimsites/brimjs/components";
+import { Link, Text } from "@brimsites/brimjs/components";
 
-/** The editor on a real client's site, and what makes it safe to hand over. */
+/** What makes a site safe to hand over: drafts, history, and roles the API and the MCP enforce. */
 const may: [string, boolean, boolean][] = [
   ["Write texts, change pictures, start items", true, true],
   ["Publish, hide and delete", true, true],
@@ -14,17 +14,13 @@ const may: [string, boolean, boolean][] = [
 ];
 ---
 
-<section class="handover" id="handover">
-  <div class="handover__band">
-    <div class="container">
-      <Text nodeId="handover-title-2" as="h2" class="handover__title">
-        Then hand over the keys.
-      </Text>
-      <div class="frame handover__frame">
-        <Video nodeId="handover-video" url="/videos/editor.mp4" posterUrl="/videos/editor.jpg" autoplay loop muted controls={false} />
-      </div>
-      <Text nodeId="handover-caption" class="handover__caption">
-        The editor on Cozy Homes, an interior designer's site in Bucharest.
+<section class="section handover" id="handover">
+  <div class="container">
+    <div class="head">
+      <Text nodeId="handover-title-3" as="h2">Nothing your client can break.</Text>
+      <Text nodeId="handover-lead" class="lead">
+        Hand the site over without worrying: changes wait until they save, every change can be undone for 90 days, and
+        an editor can't touch what only you should.
       </Text>
     </div>
   </div>
@@ -83,36 +79,10 @@ const may: [string, boolean, boolean][] = [
 </section>
 
 <style>
-  .handover {
-    padding-bottom: var(--space);
-  }
-
-  /* Colour above, paper below: the window sits across the edge. */
-  .handover__band {
-    padding-top: var(--space);
-    background: linear-gradient(var(--hot) 0 62%, var(--paper) 62%);
-  }
-
-  .handover :global(.handover__title) {
-    margin-bottom: clamp(2rem, 4vw, 3.5rem);
-    font-size: clamp(2.75rem, 7.4vw, 7rem);
-    color: #fff;
-  }
-
-  .handover__frame {
-    --frame-ratio: 1440 / 632;
-  }
-
-  .handover :global(.handover__caption) {
-    margin: 1rem 0 0;
-    color: var(--ink-2);
-  }
-
   .handover__grid {
     display: grid;
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
     gap: clamp(2.5rem, 7vw, 7rem);
-    margin-top: clamp(3rem, 6vw, 5rem);
   }
 
   .handover__notes {

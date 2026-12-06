@@ -274,13 +274,23 @@ const { id } = Astro.props;
     overflow: hidden;
   }
 
+  /* Folded, it is laid out like the command line: the first line and the button side by side, centred. */
   .qs__prompt-box[data-folded] {
-    padding-block: 1.05rem;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.55rem 0.55rem 0.55rem 1.2rem;
   }
 
-  /* Room for the Copy prompt button, which the hero draws larger. */
   .qs__prompt-box[data-folded] :global(.qs__agent) {
-    padding-right: 11rem;
+    flex: 1;
+    min-width: 0;
+    padding-right: 0;
+  }
+
+  .qs__prompt-box[data-folded] .qs__copy--float {
+    position: static;
+    flex: none;
   }
 
   .qs__prompt-box[data-folded] :global(.qs__agent > :not(:first-child)) {
@@ -367,7 +377,7 @@ const { id } = Astro.props;
     }
 
     .qs__prompt-box[data-folded] :global(.qs__agent) {
-      padding-right: 10.5rem;
+      padding-top: 0;
     }
   }
 </style>
