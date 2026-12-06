@@ -10,27 +10,27 @@ import { Text } from "@brimsites/brimjs/components";
 
 <section class="section how" id="how">
   <div class="container">
-    <div class="head">
-      <Text nodeId="how-title" as="h2">How it works</Text>
-      <Text nodeId="how-lead" class="lead">
-        Brim.js is not a website builder. You build the site in code, the way you like, and choose what your client is
-        allowed to change.
+    <div class="how__head">
+      <Text nodeId="how-title" as="h2" class="how__title">How it works</Text>
+      <Text nodeId="how-lead" class="how__lead">
+        Not a website builder. Your agent writes the site in code and decides what your client may change.
       </Text>
     </div>
     <ol class="how__steps">
       <li class="how__step">
         <span class="how__num" aria-hidden="true">1</span>
-        <Text nodeId="how-1-title" as="h3">You build the site</Text>
+        <Text nodeId="how-1-title" as="h3">Your agent builds the site</Text>
         <Text nodeId="how-1-text" class="how__text">
-          An ordinary Astro project, any design you want, written by you or by Claude Code, Codex or Cursor.
+          Ask Claude Code, Codex or Cursor for the site you want. Every project ships with the rules it needs, so the
+          agent gets it right.
         </Text>
         <pre class="how__code"><code><span class="how__muted">$</span> npm create @brimsites/brim@latest</code></pre>
       </li>
       <li class="how__step">
         <span class="how__num" aria-hidden="true">2</span>
-        <Text nodeId="how-2-title" as="h3">You mark what can change</Text>
+        <Text nodeId="how-2-title" as="h3">It marks what can change</Text>
         <Text nodeId="how-2-text" class="how__text">
-          A text, a picture or a button becomes editable when you give it a name. Everything else stays fixed in your
+          The agent gives each text, picture or button your client may edit a name. Everything else stays fixed in
           code.
         </Text>
         <pre class="how__code"><code>&lt;Text <b>nodeId="hero-title"</b>&gt;
@@ -41,7 +41,7 @@ import { Text } from "@brimsites/brimjs/components";
         <span class="how__num" aria-hidden="true">3</span>
         <Text nodeId="how-3-title" as="h3">Your client edits the page</Text>
         <Text nodeId="how-3-text" class="how__text">
-          They open their own site, click the text, type and save. It is live at once, and your code is never touched.
+          They open their own site, click the text, type and save, or ask ChatGPT or Claude to do it. Your code is never touched.
         </Text>
         <div class="how__edit" aria-hidden="true">
           <span class="how__edit-text">Flowers picked <i>today</i></span>
@@ -53,6 +53,33 @@ import { Text } from "@brimsites/brimjs/components";
 </section>
 
 <style>
+  /* Straight after the hero, as the next lines of it: a small label, not a second headline. */
+  .how {
+    padding-top: clamp(1rem, 3vw, 2.5rem);
+  }
+
+  .how__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 1.25rem;
+    margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .how__head :global(.how__title) {
+    margin: 0;
+    color: var(--accent-text);
+    font: 500 0.85rem/1.4 var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .how__head :global(.how__lead) {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: clamp(1rem, 1.3vw, 1.15rem);
+  }
+
   .how__steps {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -84,8 +111,12 @@ import { Text } from "@brimsites/brimjs/components";
     color: var(--ink-2);
   }
 
+  /* The three examples, one height, on one line across the steps. */
   .how__code,
   .how__edit {
+    display: flex;
+    align-items: center;
+    min-height: 6.75rem;
     margin: auto 0 0;
     border-radius: 0.6rem;
   }
@@ -110,8 +141,6 @@ import { Text } from "@brimsites/brimjs/components";
 
   /* The owner's side: their own page, a text being typed over, and Save. */
   .how__edit {
-    display: flex;
-    align-items: center;
     justify-content: space-between;
     gap: 1rem;
     padding: 1rem 1.1rem;
@@ -141,9 +170,15 @@ import { Text } from "@brimsites/brimjs/components";
     font-weight: 600;
   }
 
+  /* One column: each example sits under its own text, so it needs no common height. */
   @media (max-width: 860px) {
     .how__steps {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .how__code,
+    .how__edit {
+      min-height: 0;
     }
   }
 </style>

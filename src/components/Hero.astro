@@ -48,41 +48,6 @@ import QuickStart from "./QuickStart.astro";
 
       <div class="hero__mark" aria-hidden="true"><div class="bmark"></div></div>
     </div>
-
-    <ul class="hero__feats">
-      <li class="hero__feat">
-        <div class="hero__feat-head">
-          <Text nodeId="home-feat-edit-title" as="h2" class="hero__feat-title">Click and type</Text>
-        </div>
-        <Text nodeId="home-feat-edit-text" class="hero__feat-text">
-          Clients change text, pictures and buttons right on the page. Nothing to learn.
-        </Text>
-      </li>
-      <li class="hero__feat">
-        <div class="hero__feat-head">
-          <Text nodeId="home-feat-ai-title" as="h2" class="hero__feat-title">Edit with AI</Text>
-        </div>
-        <Text nodeId="home-feat-ai-text" class="hero__feat-text">
-          A built-in MCP lets clients change the site with ChatGPT or Claude.
-        </Text>
-      </li>
-      <li class="hero__feat">
-        <div class="hero__feat-head">
-          <Text nodeId="home-feat-layout-title" as="h2" class="hero__feat-title">The design can't break</Text>
-        </div>
-        <Text nodeId="home-feat-layout-text" class="hero__feat-text">
-          Layout, fonts and spacing stay in your code, out of clients' reach.
-        </Text>
-      </li>
-      <li class="hero__feat">
-        <div class="hero__feat-head">
-          <Text nodeId="home-feat-control-title" as="h2" class="hero__feat-title">You stay in control</Text>
-        </div>
-        <Text nodeId="home-feat-control-text" class="hero__feat-text">
-          You choose what is editable. Drafts, roles and 90 days of history.
-        </Text>
-      </li>
-    </ul>
   </div>
 
   <canvas class="hero__fx" data-mark aria-hidden="true"></canvas>
@@ -420,60 +385,6 @@ import QuickStart from "./QuickStart.astro";
     text-underline-offset: 0.3em;
   }
 
-  /* What the client gets and what the agency keeps: four cells in one frame, a title and a sentence each. */
-  /* Four short columns under one rule, as a printed page would set them: no boxes, no icons. */
-  .hero__feats {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.5rem clamp(1.5rem, 3vw, 3rem);
-    margin: clamp(2.75rem, 6vw, 5.5rem) 0 0;
-    padding: 1.4rem 0 0;
-    border-top: 1px solid var(--ink);
-    list-style: none;
-  }
-
-  .hero__feat {
-    padding: 0;
-  }
-
-  .hero__feat-head {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    margin-bottom: 0.5rem;
-  }
-
-  .hero__feat-ico {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 2.125rem;
-    height: 2.125rem;
-    border-radius: 0.55rem;
-    background: var(--tint);
-    color: var(--accent-text);
-  }
-
-  .hero :global(.hero__feat-title) {
-    margin: 0;
-    font: 600 1.1rem/1.25 var(--font);
-    letter-spacing: -0.01em;
-    text-wrap: wrap;
-  }
-
-  .hero :global(.hero__feat-text) {
-    margin: 0;
-    color: var(--ink-2);
-    font-size: 0.93rem;
-    line-height: 1.5;
-  }
-
-  @media (max-width: 1040px) {
-    .hero__feats {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
   @media (max-width: 560px) {
     .hero :global(.hero__title) {
       font-size: 9.2vw;
@@ -504,19 +415,6 @@ import QuickStart from "./QuickStart.astro";
 
     .hero__note-dot {
       display: none;
-    }
-
-    .hero__feats {
-      gap: 1.25rem 1rem;
-      margin-top: 2.5rem;
-    }
-
-    .hero :global(.hero__feat-title) {
-      font-size: 0.98rem;
-    }
-
-    .hero :global(.hero__feat-text) {
-      font-size: 0.86rem;
     }
   }
 </style>
