@@ -2,7 +2,7 @@
 import { RichText, Text } from "@brimsites/brimjs/components";
 
 /**
- * Two ways to start: the create command, or a prompt for a coding agent. Both are Brim primitives, so the owner
+ * Two ways to start: a prompt for a coding agent (the same one the Brimsites dashboard gives), or the create command. Both are Brim primitives, so the owner
  * can change them in the editor, and the copy buttons copy what the page shows.
  */
 interface Props {
@@ -10,27 +10,26 @@ interface Props {
 }
 
 const { id } = Astro.props;
-const docs = new URL("/docs", Astro.site ?? "https://brimjs.org").href.replace("https://", "");
 ---
 
 <div class="qs" data-quickstart data-place={id}>
   <div class="qs__tabs" role="tablist" aria-label="How to start">
-    <button type="button" role="tab" id={`${id}-tab-cli`} aria-controls={`${id}-cli`} aria-selected="true">
-      <span class="qs__dot"></span>Terminal
+    <button type="button" role="tab" id={`${id}-tab-agent`} aria-controls={`${id}-agent`} aria-selected="true">
+      <span class="qs__dot"></span>Tell your agent
     </button>
     <button
       type="button"
       role="tab"
-      id={`${id}-tab-agent`}
-      aria-controls={`${id}-agent`}
+      id={`${id}-tab-cli`}
+      aria-controls={`${id}-cli`}
       aria-selected="false"
       tabindex="-1"
     >
-      <span class="qs__dot"></span>Tell your agent
+      <span class="qs__dot"></span>Terminal
     </button>
   </div>
 
-  <div class="qs__panel" role="tabpanel" id={`${id}-cli`} aria-labelledby={`${id}-tab-cli`}>
+  <div class="qs__panel" role="tabpanel" id={`${id}-cli`} aria-labelledby={`${id}-tab-cli`} hidden>
     <div class="qs__command">
       <span class="qs__prompt" aria-hidden="true">
         $
@@ -49,46 +48,21 @@ const docs = new URL("/docs", Astro.site ?? "https://brimjs.org").href.replace("
     </Text>
   </div>
 
-  <div class="qs__panel" role="tabpanel" id={`${id}-agent`} aria-labelledby={`${id}-tab-agent`} hidden>
-    <div class="qs__prompt-box">
-      <RichText nodeId={`${id}-prompt-2`} class="qs__agent" data-copy-source>
+  <div class="qs__panel" role="tabpanel" id={`${id}-agent`} aria-labelledby={`${id}-tab-agent`}>
+    <div class="qs__prompt-box" data-folded>
+      <RichText nodeId={`${id}-prompt-3`} class="qs__agent" data-copy-source>
         <p>
-          Build me a website with Brim.js, a visual CMS built into Astro. The docs are at {docs}.
+          Make me a website with Brim.js. Run `npm create @brimsites/brim@latest my-site -- --name "My site"`, install
+          it, read AGENTS.md in the new folder, then build: &lt;describe your site here&gt;. Start it with `npm run dev`
+          so I can see it. When I say it is ready, put it online with `npx @brimsites/brimsites deploy` (it opens my
+          browser once to sign in, then creates the site and gives me its address).
         </p>
-        <ol>
-          <li>
-            Run npm create @brimsites/brim@latest my-site, then cd my-site and npm install. Read AGENTS.md and README.md before you
-            write anything.
-          </li>
-          <li>
-            Build the pages I describe below in src/pages and src/components. Every visible text, image, link and button
-            is a Brim component (Text, RichText, Image, Link, Button) with a stable, unique nodeId.
-          </li>
-          <li>
-            Design freely: any layout, CSS, animation, island or npm package. Theme colors go in the --brim-theme-*
-            variables.
-          </li>
-          <li>
-            Put repeatable content (projects, articles, team) in src/content-types, pages I will add later in
-            src/page-templates, forms in src/forms.ts and contact details in src/site-settings.ts.
-          </li>
-          <li>Put the starting items in seed/ and add them with npx brim seed while npm run dev is running.</li>
-          <li>
-            Run npx brim check, create my login with npx brim user add, then look at the site and at the editor
-            (/admin/edit) on desktop and on mobile.
-          </li>
-          <li>
-            When I say it is ready, put it online with npx @brimsites/brimsites deploy (Brimsites, the hosting for Brim.js:
-            it opens my browser once to sign in, then creates the site), or on my own server with npm run build and npm
-            start. Then save the live site's MCP (/admin/mcp), so you can change its content later.
-          </li>
-        </ol>
-        <p>My site: [describe it here: what it is, who it is for, the pages and the look you want]</p>
       </RichText>
       <button type="button" class="qs__copy qs__copy--float" data-copy aria-label="Copy the prompt">
         <span class="qs__copy-label">Copy prompt</span>
       </button>
     </div>
+    <button type="button" class="qs__unfold" data-unfold aria-expanded="false">Read the whole prompt</button>
     <Text nodeId={`${id}-agent-note`} class="qs__note">
       Works with Claude Code, Codex, Cursor and any agent that can run commands. Every Brim site also serves its own MCP
       for content edits later.
@@ -148,6 +122,16 @@ const docs = new URL("/docs", Astro.site ?? "https://brimjs.org").href.replace("
         const next = tabs[(tabs.indexOf(tab) + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
         next.focus();
         select(next);
+      });
+    }
+    // The prompt is folded to its first line: what matters is the Copy button, the rest is there to be read.
+    for (const unfold of root.querySelectorAll<HTMLButtonElement>("[data-unfold]")) {
+      unfold.addEventListener("click", () => {
+        const box = unfold.parentElement?.querySelector<HTMLElement>(".qs__prompt-box");
+        if (!box) return;
+        const folded = box.toggleAttribute("data-folded");
+        unfold.setAttribute("aria-expanded", String(!folded));
+        unfold.textContent = folded ? "Read the whole prompt" : "Fold the prompt";
       });
     }
     for (const button of root.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
@@ -275,14 +259,60 @@ const docs = new URL("/docs", Astro.site ?? "https://brimjs.org").href.replace("
 
   .qs__copy--float {
     position: absolute;
-    top: 0.6rem;
-    right: 0.6rem;
+    top: 0.55rem;
+    right: 0.55rem;
   }
 
   .qs__prompt-box {
     max-height: 17rem;
     overflow: auto;
     padding: 1.1rem 1.25rem;
+  }
+
+  /* Folded: the first line, fading out, beside Copy prompt; the same height as the command line. */
+  .qs__prompt-box[data-folded] {
+    overflow: hidden;
+  }
+
+  .qs__prompt-box[data-folded] {
+    padding-block: 1.05rem;
+  }
+
+  /* Room for the Copy prompt button, which the hero draws larger. */
+  .qs__prompt-box[data-folded] :global(.qs__agent) {
+    padding-right: 11rem;
+  }
+
+  .qs__prompt-box[data-folded] :global(.qs__agent > :not(:first-child)) {
+    display: none;
+  }
+
+  .qs__prompt-box[data-folded] :global(.qs__agent > :first-child) {
+    overflow: hidden;
+    margin: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .qs__copy--float {
+    z-index: 1;
+  }
+
+  .qs__unfold {
+    margin: 0.6rem 0 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    font: 500 0.85rem var(--font);
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  .qs__unfold:hover {
+    color: var(--ink);
   }
 
   .qs :global(.qs__agent) {
@@ -331,9 +361,13 @@ const docs = new URL("/docs", Astro.site ?? "https://brimjs.org").href.replace("
       text-wrap: balance;
     }
 
-    .qs :global(.qs__agent) {
+    .qs__prompt-box:not([data-folded]) :global(.qs__agent) {
       padding-right: 0;
       padding-top: 2.6rem;
+    }
+
+    .qs__prompt-box[data-folded] :global(.qs__agent) {
+      padding-right: 10.5rem;
     }
   }
 </style>

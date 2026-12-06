@@ -33,7 +33,7 @@ const pictures = [
 const rows = ["hero-title", "hero-lead", "hero-cta", "hero-photo"];
 
 interface Props {
-  /** Right under the hero, as part of the first screen: a one-line hint above the editor, the heading after it. */
+  /** Right under How it works: a one-line hint above the editor and no heading of its own. */
   first?: boolean;
 }
 
@@ -160,17 +160,6 @@ const { first = false } = Astro.props;
         </div>
       </div>
     </div>
-    {first && (
-      <div class="head play__after">
-        <Text nodeId="play-title" as="h2">
-          The code stays yours. The words become theirs.
-        </Text>
-        <Text nodeId="play-lead" class="lead">
-          Give an element a nodeId and it can be edited. What the owner saves lives in SQLite under that name, and your
-          source files are never rewritten.
-        </Text>
-      </div>
-    )}
   </div>
 </section>
 
@@ -360,7 +349,7 @@ const { first = false } = Astro.props;
 <style>
   /* Under the hero: the editor comes up into the first screen, its explanation follows it. */
   .play--first {
-    padding-top: clamp(3rem, 6vw, 5rem);
+    padding-top: 0;
     /* "See how it works" lands with the hint in sight, below the sticky header. */
     scroll-margin-top: 2.5rem;
   }
@@ -381,10 +370,6 @@ const { first = false } = Astro.props;
     background: var(--brand-vermilion);
     box-shadow: 0.55rem 0 0 var(--brand-gold);
     margin: 0.5em 0.55rem 0 0;
-  }
-
-  .play__after {
-    margin: clamp(2.5rem, 5vw, 4rem) 0 0;
   }
 
   /* The editor: a white window with the brand's colour along its top edge. */
