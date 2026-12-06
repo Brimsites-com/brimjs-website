@@ -1,0 +1,182 @@
+---
+import { Text } from "@brimsites/brimjs/components";
+
+/**
+ * The doubts people have before they try it, answered in a sentence or two each, with the page that says more.
+ * The first question is open, so the answer to "what is it" is read without a click.
+ */
+const questions = [
+  {
+    id: "what",
+    q: "What is Brim.js, in one sentence?",
+    a: "An npm package for Astro that turns the elements you mark in your code into things your client can edit on the page, with the content kept in a SQLite file next to the site.",
+    link: { href: "/docs/getting-started", text: "Getting started" },
+  },
+  {
+    id: "price",
+    q: "What does it cost?",
+    a: "Nothing, for your own sites and for the sites you build for clients, paid work included. Hosting is up to you: any server that runs Node, or Brimsites if you want it done for you.",
+    link: { href: "/docs/license", text: "License FAQ" },
+  },
+  {
+    id: "license",
+    q: "Is it open source?",
+    a: "It is source available, under FSL-1.1-MIT: you can read, change and run every line. The one thing you can't do is sell Brim.js itself as a competing product. Two years after each release, that release is also MIT.",
+    link: { href: "/docs/license", text: "What the license allows" },
+  },
+  {
+    id: "leave",
+    q: "What if I want to leave, or Brim.js goes away?",
+    a: "Your site is an Astro project in your own Git, and its content is one SQLite file with the uploads beside it. Copy them and you have everything. Nothing calls home, and no account is needed to run it.",
+    link: { href: "/docs/deploy", text: "Deploy" },
+  },
+  {
+    id: "ai",
+    q: "Do I need AI to use it?",
+    a: "No. It is plain Astro components with a nodeId on what can be edited, so you can write it by hand. AI agents are good at it because every project ships with the rules they need.",
+    link: { href: "/docs/components", text: "Components" },
+  },
+  {
+    id: "client",
+    q: "What does my client need to learn?",
+    a: "Where to click. They open their page, change a text or a picture, and save. The layout, fonts and spacing stay in your code, so there is nothing they can break.",
+    link: { href: "/docs/editing", text: "Editing and handover" },
+  },
+  {
+    id: "existing",
+    q: "Can I add it to a site I already have?",
+    a: "Yes, if it is an Astro site: npx @brimsites/brimjs init adds it without changing how the site looks, and you make it editable one element at a time.",
+    link: { href: "/docs/convert-astro-site", text: "Convert an Astro site" },
+  },
+  {
+    id: "host",
+    q: "Where can it run?",
+    a: "On anything that runs Node 22 and keeps a disk: a VPS, Docker, a platform with a volume. It also builds a plain static copy for any host, without the editor and forms.",
+    link: { href: "/docs/deploy", text: "Deploy" },
+  },
+];
+---
+
+<section class="section faq" id="questions">
+  <div class="container faq__grid">
+    <div class="faq__head">
+      <Text nodeId="faq-title" as="h2">Questions before you start</Text>
+      <Text nodeId="faq-lead" class="lead">
+        The ones agencies ask us most.
+      </Text>
+      <p class="faq__ask">
+        Something else? <a href="https://github.com/Brimsites-com/brimjs/discussions" target="_blank" rel="noopener">Ask in GitHub Discussions →</a>
+      </p>
+    </div>
+    <div class="faq__list">
+      {questions.map((item, i) => (
+        <details class="faq__item" open={i === 0}>
+          <summary>
+            <Text nodeId={`faq-${item.id}-q`} as="span">{item.q}</Text>
+          </summary>
+          <div class="faq__answer">
+            <Text nodeId={`faq-${item.id}-a`}>{item.a}</Text>
+            <a href={item.link.href}>{item.link.text} →</a>
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 2rem clamp(2.5rem, 7vw, 7rem);
+    align-items: start;
+  }
+
+  .faq__head {
+    position: sticky;
+    top: 6rem;
+  }
+
+  .faq__head :global(.lead) {
+    margin: 0;
+  }
+
+  .faq__ask {
+    margin: 1.25rem 0 0;
+    color: var(--ink-2);
+  }
+
+  .faq__ask a {
+    color: var(--accent-text);
+    font-weight: 500;
+  }
+
+  .faq__list {
+    border-top: 1px solid var(--ink);
+  }
+
+  .faq__item {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .faq__item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.25rem 0;
+    font-size: clamp(1.05rem, 1.4vw, 1.2rem);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* A plus that turns into a minus. */
+  .faq__item summary::after {
+    content: "+";
+    flex: none;
+    color: var(--ink-2);
+    font-size: 1.4rem;
+    font-weight: 400;
+    line-height: 1;
+  }
+
+  .faq__item[open] summary::after {
+    content: "−";
+  }
+
+  .faq__answer {
+    padding: 0 0 1.5rem;
+    color: var(--ink-2);
+  }
+
+  .faq__answer :global(p) {
+    max-width: 38rem;
+    margin: 0 0 0.6rem;
+  }
+
+  .faq__answer a {
+    color: var(--accent-text);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .faq__answer a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (max-width: 860px) {
+    .faq__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .faq__head {
+      position: static;
+    }
+  }
+</style>

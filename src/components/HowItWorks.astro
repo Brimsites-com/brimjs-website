@@ -1,0 +1,149 @@
+---
+import { Text } from "@brimsites/brimjs/components";
+
+/**
+ * How it works, in the three steps it takes: the site is built in code, the developer marks what the owner may
+ * change, and the owner changes it on the page. Each step shows the one thing it is made of, so the idea is read
+ * before any demo.
+ */
+---
+
+<section class="section how" id="how">
+  <div class="container">
+    <div class="head">
+      <Text nodeId="how-title" as="h2">How it works</Text>
+      <Text nodeId="how-lead" class="lead">
+        Brim.js is not a website builder. You build the site in code, the way you like, and choose what your client is
+        allowed to change.
+      </Text>
+    </div>
+    <ol class="how__steps">
+      <li class="how__step">
+        <span class="how__num" aria-hidden="true">1</span>
+        <Text nodeId="how-1-title" as="h3">You build the site</Text>
+        <Text nodeId="how-1-text" class="how__text">
+          An ordinary Astro project, any design you want, written by you or by Claude Code, Codex or Cursor.
+        </Text>
+        <pre class="how__code"><code><span class="how__muted">$</span> npm create @brimsites/brim@latest</code></pre>
+      </li>
+      <li class="how__step">
+        <span class="how__num" aria-hidden="true">2</span>
+        <Text nodeId="how-2-title" as="h3">You mark what can change</Text>
+        <Text nodeId="how-2-text" class="how__text">
+          A text, a picture or a button becomes editable when you give it a name. Everything else stays fixed in your
+          code.
+        </Text>
+        <pre class="how__code"><code>&lt;Text <b>nodeId="hero-title"</b>&gt;
+  Flowers picked this morning
+&lt;/Text&gt;</code></pre>
+      </li>
+      <li class="how__step">
+        <span class="how__num" aria-hidden="true">3</span>
+        <Text nodeId="how-3-title" as="h3">Your client edits the page</Text>
+        <Text nodeId="how-3-text" class="how__text">
+          They open their own site, click the text, type and save. It is live at once, and your code is never touched.
+        </Text>
+        <div class="how__edit" aria-hidden="true">
+          <span class="how__edit-text">Flowers picked <i>today</i></span>
+          <span class="how__edit-save">Save</span>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<style>
+  .how__steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem clamp(1.5rem, 3vw, 3rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .how__step {
+    display: flex;
+    flex-direction: column;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--ink);
+  }
+
+  .how__num {
+    margin-bottom: 1rem;
+    color: var(--accent-text);
+    font: 500 0.95rem/1 var(--mono);
+  }
+
+  .how__step :global(h3) {
+    margin: 0 0 0.5rem;
+  }
+
+  .how__step :global(.how__text) {
+    margin: 0 0 1.5rem;
+    color: var(--ink-2);
+  }
+
+  .how__code,
+  .how__edit {
+    margin: auto 0 0;
+    border-radius: 0.6rem;
+  }
+
+  .how__code {
+    padding: 1rem 1.1rem;
+    overflow-x: auto;
+    background: var(--night);
+    color: var(--night-ink);
+    font-size: 0.84rem;
+    line-height: 1.65;
+  }
+
+  .how__code b {
+    color: var(--brand-gold);
+    font-weight: 500;
+  }
+
+  .how__muted {
+    color: var(--night-ink-2);
+  }
+
+  /* The owner's side: their own page, a text being typed over, and Save. */
+  .how__edit {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--line);
+    background: #fff;
+  }
+
+  .how__edit-text {
+    padding: 0.15rem 0.4rem;
+    outline: 2px solid var(--brand-vermilion);
+    outline-offset: 2px;
+    font-family: Georgia, serif;
+    font-size: 1.1rem;
+  }
+
+  .how__edit-text i {
+    border-right: 2px solid var(--brand-vermilion);
+    font-style: normal;
+  }
+
+  .how__edit-save {
+    padding: 0.4rem 0.9rem;
+    border-radius: 0.4rem;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  @media (max-width: 860px) {
+    .how__steps {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -136,7 +136,7 @@ const why = [
 
   .showcase__window:hover {
     transform: translateY(-3px);
-    box-shadow: 0 40px 70px -45px rgb(201 48 15 / 0.45);
+    box-shadow: 0 40px 70px -45px rgb(20 20 22 / 0.5);
   }
 
   .showcase__bar {
@@ -221,12 +221,14 @@ const why = [
   }
 
   .showcase__chip {
-    padding: 0.2rem 0.6rem;
-    border-radius: 1rem;
-    background: var(--tint);
-    color: var(--accent-text);
-    font-size: 0.82rem;
+    color: var(--ink);
+    font-size: 0.88rem;
     font-weight: 500;
+  }
+
+  .showcase__chip + .showcase__chip::before {
+    content: "· ";
+    color: var(--ink-2);
   }
 
   .showcase__visit {
@@ -278,12 +280,9 @@ const why = [
     justify-content: space-between;
     gap: 1.5rem 3rem;
     margin-top: clamp(3rem, 6vw, 5rem);
-    padding: clamp(1.5rem, 3vw, 2.25rem);
-    border: 2px solid transparent;
-    border-radius: 1rem;
-    background:
-      linear-gradient(#fff, #fff) padding-box,
-      var(--brand-gradient) border-box;
+    padding: clamp(1.5rem, 3vw, 2.25rem) 0 0;
+    border-top: 1px solid var(--ink);
+    background: transparent;
   }
 
   .showcase__ask :global(h3) {

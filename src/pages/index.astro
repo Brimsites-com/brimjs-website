@@ -8,6 +8,9 @@ import Deploy from "../components/Deploy.astro";
 import Forms from "../components/Forms.astro";
 import Handover from "../components/Handover.astro";
 import Hero from "../components/Hero.astro";
+import HowItWorks from "../components/HowItWorks.astro";
+import LiveDemo from "../components/LiveDemo.astro";
+import Questions from "../components/Questions.astro";
 import Playground from "../components/Playground.astro";
 import Showcase from "../components/Showcase.astro";
 import Site from "../layouts/Site.astro";
@@ -18,14 +21,17 @@ import Site from "../layouts/Site.astro";
   description="Your AI builds the website in real code. Your client edits text, images and products right on the page. No page builder, no themes, no plugins."
 >
   <Hero />
+  <HowItWorks />
   <Playground first />
-  <Compare />
+  <LiveDemo />
   <Showcase />
+  <Compare />
   <Builder />
   <Agents />
   <ContentTypes />
   <Forms />
   <Handover />
   <Box />
+  <Questions />
   <Deploy />
 </Site>

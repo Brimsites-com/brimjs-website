@@ -1608,6 +1608,11 @@ const sites = [
   }
 
   @media (max-width: 560px) {
+    /* A phone scrolls past it faster: the same scene, held for less. */
+    .wb__track::after {
+      height: 150vh;
+    }
+
     .wb__controls button {
       padding-inline: 0.65rem;
       font-size: 0.9rem;
