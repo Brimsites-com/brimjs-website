@@ -1,0 +1,283 @@
+---
+import { RichText, Text } from "@brimsites/brimjs/components";
+import { BRIMSITES } from "../components/navigation.ts";
+import Site from "../layouts/Site.astro";
+
+/** For people leaving WordPress, told with one real site: what Codeso's loaded, and what stands in for each. */
+const plugins = [
+  ["astra", "Your own design, in code"],
+  ["astra-addon", "The same design: nothing to add on"],
+  ["nicepage", "Editing right on the page"],
+  ["ultimate-addons-for-gutenberg", "Blocks that come with Brim.js, or your own"],
+  ["call-now-button", "A link"],
+  ["wp-whatsapp-chat", "Another link"],
+  ["gdpr-cookie-compliance", "Built-in cookie question"],
+  ["gtranslate", "Built-in languages"],
+  ["simple-tags", "Tags on any content type"],
+  ["tag-groups", "Content types and their categories"],
+];
+---
+
+<Site
+  title="Coming from WordPress? A simple, lightweight, AI-friendly replacement"
+  description="Move your WordPress site to Brim.js with one prompt for your coding agent. No plugins or themes to update, editing on the page, and proven on a catalogue of 1,500+ products."
+>
+  <section class="hero">
+    <div class="container">
+      <Text nodeId="wp-title" as="h1">Finally, a simple, lightweight replacement for <em>WordPress</em>.</Text>
+      <div class="hero__under">
+        <Text nodeId="wp-lead" class="lead">
+          Your AI agent moves the site over. You keep editing on the page, with no wp-admin, no theme and no plugins to
+          keep up to date.
+        </Text>
+        <p class="hero__actions">
+          <a class="btn btn--accent" href="#migrate">Get the migration prompt</a>
+          <a href="#proof">See a 1,500-product site</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section swap">
+    <div class="container swap__grid">
+      <div>
+        <Text nodeId="wp-swap-title" as="h2">Ten things to update become one.</Text>
+        <Text nodeId="wp-swap-lead" class="lead">
+          This is what one real shop's WordPress home page loaded, and what does each job now.
+        </Text>
+        <p class="swap__one"><code>npm update @brimsites/brimjs</code></p>
+      </div>
+      <ul>
+        {plugins.map(([name, now], i) => (
+          <li>
+            <del>{name}</del>
+            <Text nodeId={`wp-plugin-${i + 1}`} as="span">{now}</Text>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section proof" id="proof" data-tone="dark">
+    <div class="container">
+      <Text nodeId="wp-proof-title" as="h2">That shop is Codeso. It now has 1,500+ products.</Text>
+      <Text nodeId="wp-proof-text" class="lead">
+        Tiles, natural stone and bathrooms, in Romanian and English: more than 3,100 addresses, hosted on Brimsites. The
+        team adds a product by filling in a form.
+      </Text>
+      <div class="proof__shots">
+        <a href="https://codeso.brimsites.com/en/produse/mozaic">
+          <img src="/images/showcase/codeso-mosaic.webp" alt="Codeso's mosaic catalogue: 179 collections, filtered by manufacturer" width="1400" height="941" loading="lazy" />
+        </a>
+        <a href="https://codeso.brimsites.com/en/produse/ceramica">
+          <img src="/images/showcase/codeso-ceramics.webp" alt="Codeso's ceramics page, by finish" width="1400" height="941" loading="lazy" />
+        </a>
+      </div>
+      <p class="proof__links">
+        <a href="https://codeso.brimsites.com/en/">Browse the live site</a>
+        <a href="/blog/wordpress-to-astro-with-an-agent">Read how the move went</a>
+        <a href={BRIMSITES}>Brimsites hosting</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section migrate" id="migrate">
+    <div class="container migrate__grid">
+      <div>
+        <Text nodeId="wp-migrate-title" as="h2">Move yours with one prompt.</Text>
+        <Text nodeId="wp-migrate-lead" class="lead">
+          Put your address in the first line and give it to Claude Code, Codex or Cursor. Your WordPress site is only
+          read, so it stays online while you compare.
+        </Text>
+        <Text nodeId="wp-migrate-note" class="muted">
+          A shop with a cart and checkout, memberships or a plugin that is the product itself will not move with a
+          prompt: Brim.js is for sites made of pages and content.
+        </Text>
+      </div>
+      <div class="prompt">
+        <RichText nodeId="wp-prompt" class="wp-prompt__text">
+          <p>Move my WordPress site at &lt;https://your-site.com&gt; to Brim.js.</p>
+          <p>Set up: run `npm create @brimsites/brim@latest my-site`, install it and read AGENTS.md in the new folder before writing anything.</p>
+          <ol>
+            <li>Take inventory first, without changing anything on the old site: pages, posts, custom post types, categories, tags, menus, forms, languages, plugins that show something, and every public address. Use /wp-json/wp/v2 and the sitemap; ask me for a WordPress export file (Tools, Export) if something is not public. Show me the list and your plan, and wait for my OK.</li>
+            <li>Whatever repeats (posts, products, projects) becomes a content type. One-off pages become Astro pages with every text, image and button editable.</li>
+            <li>Rebuild the design in code, close to the current one unless I ask for a new one. Do not copy the theme's markup or CSS.</li>
+            <li>Write an import script that can be run again safely. Create items as private, upload their pictures to the media library, keep dates, authors, categories and SEO titles and descriptions, and publish only complete items. Keep imported content and pictures out of Git.</li>
+            <li>Keep the same addresses where possible, and add a redirect for every one that changes. Rebuild the forms with the built-in forms.</li>
+            <li>Check your work: compare the number of items with the old site, request every old address, run `npx brim check`, and tell me what could not be moved.</li>
+          </ol>
+          <p>Start it with `npm run dev` so I can see it. Do not put it online or change my domain until I say so.</p>
+        </RichText>
+        <button type="button" class="btn btn--accent" data-copy-prompt>Copy prompt</button>
+      </div>
+    </div>
+  </section>
+</Site>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>("[data-copy-prompt]");
+  button?.addEventListener("click", async () => {
+    const source = button.parentElement!.querySelector<HTMLElement>(".wp-prompt__text")!;
+    // innerText leaves out list numbers.
+    const text = [...source.querySelectorAll<HTMLElement>("p, li")]
+      .map((block) =>
+        block.matches("ol > li")
+          ? `${[...block.parentElement!.children].indexOf(block) + 1}. ${block.innerText.trim()}`
+          : block.innerText.trim(),
+      )
+      .join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = "Copied";
+      // Counted only once statistics were accepted, as in QuickStart.
+      if (document.querySelector("script[data-statistics]")) {
+        const view = window as unknown as { dataLayer?: unknown[] };
+        view.dataLayer ??= [];
+        (function gtag(..._command: unknown[]) {
+          view.dataLayer!.push(arguments);
+        })("event", "copy_prompt", { place: "wordpress" });
+      }
+    } catch {
+      button.textContent = "Press ⌘C";
+      getSelection()?.selectAllChildren(source);
+    }
+    setTimeout(() => (button.textContent = "Copy prompt"), 1800);
+  });
+</script>
+
+<style>
+  .hero {
+    padding-block: clamp(3rem, 8vw, 7rem) clamp(3rem, 6vw, 5rem);
+  }
+
+  .hero :global(h1) {
+    max-width: 17ch;
+    font-size: clamp(2.75rem, 7.4vw, 6.5rem);
+  }
+
+  .hero :global(h1 em) {
+    background: var(--hot-gradient);
+    background-clip: text;
+    color: transparent;
+    font-style: normal;
+  }
+
+  .hero__under {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.5rem 3rem;
+    margin-top: 2rem;
+  }
+
+  .hero__under :global(.lead),
+  .hero__actions {
+    margin: 0;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+  }
+
+  .swap {
+    border-top: 1px solid var(--ink);
+  }
+
+  .swap__grid,
+  .migrate__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 2.5rem clamp(2.5rem, 6vw, 6rem);
+    align-items: start;
+  }
+
+  .swap__one code {
+    display: inline-block;
+    padding: 0.8rem 1rem;
+    border-radius: 0.5rem;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.9rem;
+  }
+
+  .swap ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .swap li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: baseline;
+    padding-block: 0.8rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .swap del {
+    color: var(--ink-2);
+    font: 400 0.85rem var(--mono);
+    text-decoration-color: var(--brand-vermilion);
+    text-decoration-thickness: 2px;
+    overflow-wrap: anywhere;
+  }
+
+  .proof__shots {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: end;
+    margin-top: 3rem;
+  }
+
+  .proof__shots img {
+    display: block;
+    width: 100%;
+    border-radius: 0.5rem;
+  }
+
+  .proof__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+    margin: 2rem 0 0;
+  }
+
+  .proof__links a {
+    text-decoration-color: var(--brand-orange);
+    text-underline-offset: 0.3em;
+  }
+
+  .prompt {
+    min-width: 0;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border-radius: var(--radius);
+    background: var(--paper-2);
+  }
+
+  .prompt :global(.wp-prompt__text) {
+    font: 400 0.84rem/1.65 var(--mono);
+    overflow-wrap: anywhere;
+  }
+
+  .prompt :global(li) {
+    margin-bottom: 0.5rem;
+  }
+
+  .prompt button {
+    cursor: pointer;
+  }
+
+  @media (max-width: 860px) {
+    .swap__grid,
+    .migrate__grid,
+    .proof__shots {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
